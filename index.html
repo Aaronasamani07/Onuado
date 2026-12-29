@@ -34,6 +34,14 @@
   footer{text-align:center;color:#cbd3ee;font-size:13px;padding:8px 16px 24px}
   #msg{position:sticky;top:0;z-index:1;background:#ffe8a3;color:#4a3800;padding:11px 16px;text-align:center}
   [hidden]{display:none!important}
+  textarea{width:100%;padding:12px;font:inherit;font-size:16px;margin-top:4px;border:1px solid #cfd5e6;border-radius:10px;background:#f8f9fd}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.25);z-index:2}
+  nav button{flex:1;flex-direction:column;gap:3px;margin:0;padding:10px 2px;border-radius:0;background:none;color:#6b7390;font-size:12px}
+  nav button.on{color:#1f2a5c;box-shadow:inset 0 3px #d4a84f}
+  body{padding-bottom:76px}
+  .post h2{margin-bottom:2px} .post small{color:#6b7390} .post p{white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}
+  .post button{width:auto;padding:7px 12px;font-size:13px;background:#b3362c}
+  #out{border-color:#1f2a5c;color:#1f2a5c}
 </style>
 </head>
 <body>
@@ -50,7 +58,19 @@
     <button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sign in</button>
   </form>
 
-  <div id="admin" hidden>
+  <section id="t-news" hidden>
+    <form class="card" id="post" hidden>
+      <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6"/></svg>Post an update</h2>
+      <label for="title">Title</label><input id="title" maxlength="80" required>
+      <label for="text">Message</label><textarea id="text" rows="4" maxlength="1000" required></textarea>
+      <button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6"/></svg>Publish to all investors</button>
+    </form>
+    <div id="feed"></div>
+  </section>
+
+  <div id="admin">
+    <section id="t-people" hidden>
+    <div class="card hero"><div>Registered investors</div><div class="total" id="count">0</div></div>
     <form class="card" id="add">
       <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Create investor login</h2>
       <label for="newName">Full name</label><input id="newName" required>
@@ -58,6 +78,8 @@
       <label for="newPw">Password (8 or more characters)</label><input id="newPw" autocomplete="off" minlength="8" required>
       <button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Create</button>
     </form>
+    </section>
+    <section id="t-tx" hidden>
     <div class="card"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 14c3 0 5 2 5 5"/></svg>Choose investor</h2><select id="who" aria-label="Investor"></select></div>
     <form class="card" id="tx">
       <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Record a transaction</h2>
@@ -66,16 +88,18 @@
       <label for="note">Note or receipt number</label><input id="note" maxlength="100">
       <button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Save</button>
     </form>
+    </section>
   </div>
 
-  <div id="book" hidden>
+  <div id="bookTab" hidden><div id="book" hidden>
     <div class="card hero"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12"/><path d="M16 14h2"/></svg><span id="holder"></span></h2><div>Current balance</div><div class="total" id="total"></div></div>
     <div class="card"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Transaction history</h2>
       <table><thead><tr><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
     </div>
-  </div>
+  </div></div>
 
   <div id="account" hidden>
+    <section id="t-account" hidden>
     <details class="card"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Change my password</summary>
       <form id="change">
         <label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required>
@@ -84,8 +108,10 @@
       </form>
     </details>
     <button id="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Sign out</button>
+    </section>
   </div>
 </main>
+<nav id="tabs" hidden><button type="button" data-tab="news" data-for="all"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6"/></svg><span>News</span></button><button type="button" data-tab="people" data-for="admin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 14c3 0 5 2 5 5"/></svg><span>Investors</span></button><button type="button" data-tab="tx" data-for="admin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg><span>Transactions</span></button><button type="button" data-tab="book" data-for="investor"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM4 18a2 2 0 0 1 2-2h13"/></svg><span>Passbook</span></button><button type="button" data-tab="account" data-for="all"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Account</span></button></nav>
 <footer>We build trust with the trusted people</footer>
 
 <script type="module">
@@ -94,7 +120,7 @@ import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, si
   updatePassword, reauthenticateWithCredential, EmailAuthProvider, setPersistence, browserSessionPersistence,
   inMemoryPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, setDoc, addDoc, query, where, orderBy, onSnapshot, getDocs,
-  serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  serverTimestamp, deleteDoc, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAKOw3jlJP0XjASue86PKisRqGIwA4sYjE",
@@ -112,7 +138,29 @@ const second = getAuth(initializeApp(firebaseConfig, "creator"));
 const $ = id => document.getElementById(id);
 const email = id => id.trim().toLowerCase() + "@onuado.example";
 const money = p => (p<0?"-":"") + "GH¢ " + (Math.abs(p)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
-let customers = {}, balance = null, stop = null, isAdmin = false;
+let customers = {}, balance = null, stop = null, stopNews = null, isAdmin = false;
+
+function open_(name){
+  for (const t of ["news","people","tx","account"]) $("t-"+t).hidden = t !== name;
+  $("bookTab").hidden = !(name === "book" || name === "tx");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { say(""); open_(b.dataset.tab); });
+
+function watchNews(){
+  stopNews = onSnapshot(query(collection(db,"news"), orderBy("createdAt","desc"), limit(30)), snap => {
+    $("feed").textContent = "";
+    const add = (parent, tag, text) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
+    if (snap.empty) add(add($("feed"),"div",""),"p","No updates yet.").parentElement.className = "card post";
+    snap.forEach(d => {
+      const n = d.data({serverTimestamps:"estimate"}), card = add($("feed"),"article","");
+      card.className = "card post";
+      add(card,"h2",n.title); add(card,"small",n.createdAt.toDate().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})); add(card,"p",n.body);
+      if (isAdmin) add(card,"button","Delete").onclick = () => { if (confirm("Delete this update?")) deleteDoc(doc(db,"news",d.id)).catch(fail); };
+    });
+  }, fail);
+}
 
 function say(text){ $("msg").textContent = text; $("msg").hidden = !text; }
 function fail(e){ console.error(e); say("Something went wrong: " + (e.code || e.message)); }
@@ -148,24 +196,35 @@ async function loadCustomers(selected){
   customers = {}; $("who").textContent = "";
   snap.forEach(d => { customers[d.id] = d.data(); $("who").add(new Option(d.data().name + " (" + d.id + ")", d.id)); });
   if (selected) $("who").value = selected;
+  $("count").textContent = Object.keys(customers).length;
+  try { for (const [id,c] of Object.entries(customers)) await setDoc(doc(db,"members",c.authUid), {id}); }
+  catch(e){ fail(e); }
   watch($("who").value);
 }
 
 onAuthStateChanged(auth, async user => {
   if (stop) { stop(); stop = null; }
+  if (stopNews) { stopNews(); stopNews = null; }
+  $("tabs").hidden = true; $("feed").textContent = ""; $("post").hidden = true;
+  open_("");
   $("login").hidden = !!user; $("account").hidden = !user;
-  $("admin").hidden = true; $("book").hidden = true;
+  $("book").hidden = true;
   $("rows").textContent = ""; $("who").textContent = ""; $("total").textContent = ""; $("holder").textContent = "";
   customers = {};
   if (!user) return;
   try {
     isAdmin = (await getDoc(doc(db,"admins",user.uid))).exists();
-    if (isAdmin) { $("admin").hidden = false; await loadCustomers(); }
+    const menu = () => {
+      document.querySelectorAll("nav button").forEach(b => b.hidden = b.dataset.for !== "all" && b.dataset.for !== (isAdmin ? "admin" : "investor"));
+      $("tabs").hidden = false; $("post").hidden = !isAdmin; open_("news"); watchNews();
+    };
+    if (isAdmin) { await loadCustomers(); menu(); }
     else {
       const mine = await getDocs(query(collection(db,"customers"), where("authUid","==",user.uid)));
       if (mine.empty) return say("No passbook is linked to this login. Contact the office.");
       customers[mine.docs[0].id] = mine.docs[0].data();
       watch(mine.docs[0].id);
+      menu();
     }
   } catch(e){ fail(e); }
 });
@@ -184,8 +243,16 @@ $("add").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
   await signOut(second);
   const ref = doc(db,"customers",id), old = await getDoc(ref);
   await setDoc(ref, { name: old.exists() ? old.data().name : name, authUid: made.user.uid });
+  await setDoc(doc(db,"members",made.user.uid), {id});
   e.target.reset(); await loadCustomers(id);
   say("Login ready for " + id + ". Give the password to the investor privately.");
+});};
+
+$("post").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const title = $("title").value.trim(), body = $("text").value.trim();
+  if (!title || !body) return say("Enter a title and a message.");
+  await addDoc(collection(db,"news"), { title, body, createdAt: serverTimestamp(), by: auth.currentUser.uid });
+  e.target.reset(); say("Published.");
 });};
 
 $("who").onchange = () => watch($("who").value);
