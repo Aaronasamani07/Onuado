@@ -43,8 +43,51 @@ nav button.on{color:#1f2a5c;box-shadow:inset 0 3px #d4a84f}
 .inline-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .inline-actions button{width:auto;margin:3px 0;padding:7px 9px;font-size:11px}
 .person{border-top:1px solid #e8ebf4;padding:12px 0;overflow-wrap:anywhere}
+.permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.permission-grid label{display:flex;align-items:center;gap:6px;margin:0;padding:8px;border:1px solid #e8ebf4;border-radius:9px}
+.permission-grid input{width:auto;margin:0}
+.staff-status{font-weight:700}
+
 @media(max-width:520px){main{padding:10px}.card{padding:14px}.total{font-size:29px}table{font-size:11px}th,td{padding:7px 3px}.actions{grid-template-columns:1fr}}
 @media print{nav,header,footer,#msg,.no-print,#login,#registrationCard,#register{display:none!important}body{background:white!important;padding:0!important}main{max-width:none;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
+
+/* Onuado green and Ghana-inspired account design */
+:root{--onuado-green:#087a43;--onuado-deep:#06452d;--onuado-lime:#12a65a;--onuado-gold:#f6c445;--onuado-red:#d83a42;--onuado-ink:#14251d}
+body{color:var(--onuado-ink);background:radial-gradient(circle at 8% 4%,rgba(246,196,69,.18),transparent 26%),linear-gradient(160deg,#e9f7ef 0%,#f7fbf8 48%,#e7f3ec 100%) fixed}
+header{background:linear-gradient(110deg,#06452d,#087a43 62%,#0d9655);justify-content:flex-start;padding:17px max(16px,calc((100% - 728px)/2));position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-28px;top:-45px;width:150px;height:150px;border:18px solid rgba(246,196,69,.18);border-radius:50%}
+.logo{background:linear-gradient(145deg,#f6c445,#fff0a8);color:#06452d;border:2px solid rgba(255,255,255,.7);z-index:1}
+header>div:last-child{z-index:1}
+.card{border:1px solid rgba(8,122,67,.09);box-shadow:0 8px 25px rgba(6,69,45,.09)}
+button{background:var(--onuado-green)}button.gold{background:#b8860b}button.danger{background:#b52b37}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--onuado-lime)}
+.hero{background:linear-gradient(135deg,#087a43,#06452d);color:#fff}
+nav{background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid #d8eadf}
+nav button.on{color:var(--onuado-green);box-shadow:inset 0 3px var(--onuado-gold)}
+footer{color:#587665}
+#out{background:#fff;border:1px solid #b9d9c5;color:#9f2631}
+.account-shell{padding:0 0 8px}
+.account-banner{min-height:205px;border-radius:20px;padding:20px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,rgba(4,69,45,.96) 0%,rgba(4,69,45,.78) 46%,rgba(4,69,45,.12) 100%),url("assets/onuado-investment-team.png") center/cover;overflow:hidden;position:relative}
+.account-banner:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:5px;background:linear-gradient(90deg,#d83a42 0 33.33%,#f6c445 33.33% 66.66%,#087a43 66.66%)}
+.account-banner h2{font-size:22px;max-width:260px;line-height:1.2;margin:0 0 7px}
+.account-banner p{font-size:13px;margin:0;max-width:270px;color:#e4f5e9}
+.account-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);padding:7px 11px;border-radius:99px;font-size:12px;width:max-content}
+.account-summary{display:flex;align-items:center;gap:13px;padding:15px;margin-top:12px;background:#fff;border:1px solid #e0eee5;border-radius:16px}
+.account-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#087a43,#12a65a);color:#fff;font-size:20px;font-weight:800;border:3px solid #e1f3e8}
+.account-summary strong{display:block;font-size:15px}.account-summary small{display:block;color:#718477;margin-top:3px;overflow-wrap:anywhere}
+.account-section-title{font-size:12px;font-weight:800;letter-spacing:.08em;color:#668071;text-transform:uppercase;margin:20px 4px 9px}
+.account-menu{background:#fff;border:1px solid #e1eee5;border-radius:16px;overflow:hidden}
+.account-menu-item{display:flex;align-items:center;gap:13px;padding:14px 13px;border-bottom:1px solid #edf3ef;color:var(--onuado-ink);text-decoration:none;min-height:61px}
+.account-menu-item:last-child{border-bottom:0}
+.account-menu-item .menu-icon{width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center;background:#e8f6ed;color:#087a43;font-size:19px}
+.account-menu-item .menu-copy{flex:1;min-width:0}.account-menu-item strong{display:block;font-size:14px}
+.account-menu-item small{display:block;color:#7b8b80;font-size:11px;margin-top:2px}
+.account-menu-item .chevron{color:#92a197;font-size:21px}
+.account-menu-item:active{background:#f4fbf6}
+.account-danger{color:#a82b35}.account-danger .menu-icon{background:#fff0f0;color:#b52b37}
+.account-footnote{font-size:11px;color:#7b8b80;text-align:center;padding:14px 6px}
+@media(max-width:520px){.account-banner{min-height:190px;padding:17px}.account-banner h2{font-size:20px}.account-summary{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -104,17 +147,45 @@ nav button.on{color:#1f2a5c;box-shadow:inset 0 3px #d4a84f}
 </section>
 <section id="t-tx" hidden><div class="card"><h2>Choose investor</h2><select id="who" aria-label="Investor"></select></div>
 <form class="card" id="tx"><h2>💳 Record a transaction</h2><label for="type">Type</label><select id="type"><option>Deposit</option><option>Withdrawal</option></select><label for="amount">Amount (GH¢)</label><input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="note">Note or receipt number</label><input id="note" maxlength="100"><button>Save transaction</button></form></section>
+<section id="t-staff" hidden>
+<div class="card"><h2>🔐 Accountant access control</h2>
+<p class="muted">Create accountant logins, pause or reopen access, and choose what each accountant can do. Accountants cannot edit or delete saved transactions.</p>
+<form id="addAccountant">
+<label for="staffName">Accountant full name</label><input id="staffName" required>
+<label for="staffId">Accountant User ID</label><input id="staffId" autocapitalize="none" pattern="[A-Za-z0-9]{3,20}" required>
+<label for="staffPhone">Phone number</label><input id="staffPhone" type="tel">
+<label for="staffEmail">Email address</label><input id="staffEmail" type="email">
+<label for="staffPw">Temporary password (8 or more characters)</label><input id="staffPw" type="password" minlength="8" required>
+<button>Create accountant login</button></form>
+</div>
+<div class="card"><h2>Accountant accounts and restrictions</h2><div id="staffList">Loading accountant accounts…</div></div>
+</section>
 </div>
 
 <div id="bookTab" hidden><div id="book" hidden><div class="card hero"><h2>📖 <span id="holder"></span></h2><div>Current balance</div><div class="total" id="total"></div><button type="button" id="downloadPassbook" class="no-print">Print / Save Passbook as PDF</button></div>
 <div class="card"><h2>Transaction history</h2><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div></div></div>
-<div id="account" hidden><section id="t-account" hidden><details class="card"><summary>🔒 Change my password</summary><form id="change"><label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required><label for="nextPw">New password (8 or more)</label><input id="nextPw" type="password" autocomplete="new-password" minlength="8" required><button>Change password</button></form></details><button id="out">Sign out</button></section></div>
+<div id="account" hidden><section id="t-account" hidden class="account-shell">
+<div class="account-banner"><div class="account-badge">🇬🇭 <span>GHANA · ONUADO</span></div><div><h2>Building trust. Growing together.</h2><p>Your Onuado Business Centre account and investment passbook.</p></div></div>
+<div class="account-summary"><div class="account-avatar" id="accountInitials">O</div><div><strong id="accountDisplayName">Onuado Member</strong><small id="accountRoleLabel">Account profile</small><small id="accountEmailLabel"></small></div></div>
+<div class="account-section-title">My account</div>
+<div class="account-menu">
+<div class="account-menu-item"><div class="menu-icon">👤</div><div class="menu-copy"><strong>Profile information</strong><small id="accountUserIdLabel">Your registered account details</small></div><span class="chevron">›</span></div>
+<div class="account-menu-item" role="button" tabindex="0" id="accountPassbookLink"><div class="menu-icon">📒</div><div class="menu-copy"><strong>Passbook & transactions</strong><small>Review your account activity and records</small></div><span class="chevron">›</span></div>
+<div class="account-menu-item"><div class="menu-icon">🔔</div><div class="menu-copy"><strong>Account updates</strong><small>Important information from Onuado</small></div><span class="chevron">›</span></div></div>
+<div class="account-section-title">Security & support</div>
+<div class="account-menu">
+<details class="account-menu-item" style="display:block"><summary style="display:flex;align-items:center;gap:13px;cursor:pointer;list-style:none"><span class="menu-icon">🔐</span><span class="menu-copy"><strong>Change password</strong><small>Keep your account secure</small></span><span class="chevron">›</span></summary>
+<form id="change" style="padding:8px 2px 2px"><label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required><label for="nextPw">New password (8 or more)</label><input id="nextPw" type="password" autocomplete="new-password" minlength="8" required><button>Update password</button></form></details>
+<div class="account-menu-item"><div class="menu-icon">🤝</div><div class="menu-copy"><strong>Help & customer support</strong><small>Contact the Onuado office for assistance</small></div><span class="chevron">›</span></div>
+<div class="account-menu-item account-danger" id="out" role="button" tabindex="0"><div class="menu-icon">↪</div><div class="menu-copy"><strong>Sign out</strong><small>Securely leave your account</small></div><span class="chevron">›</span></div></div>
+<div class="account-footnote">🇬🇭 Proudly serving our community · Onuado Business Centre</div></section></div>
 </main>
 <nav id="tabs" hidden>
 <button type="button" data-tab="dashboard" data-for="admin">📊<span>Dashboard</span></button>
 <button type="button" data-tab="news" data-for="all">📢<span>News</span></button>
 <button type="button" data-tab="people" data-for="admin">👥<span>Investors</span></button>
-<button type="button" data-tab="tx" data-for="admin">💳<span>Transactions</span></button>
+<button type="button" data-tab="tx" data-for="admin,accountant">💳<span>Transactions</span></button>
+<button type="button" data-tab="staff" data-for="admin">🔐<span>Accountants</span></button>
 <button type="button" data-tab="book" data-for="investor">📖<span>Passbook</span></button>
 <button type="button" data-tab="account" data-for="all">⚙️<span>Account</span></button>
 </nav>
@@ -156,7 +227,15 @@ let balance = null;
 let stop = null;
 let stopNews = null;
 let isAdmin = false;
+let isAccountant = false;
+let staffData = null;
 let reportTransactions = [];
+
+function hasPermission(name) {
+  if (isAdmin) return true;
+  return !!(isAccountant && staffData && staffData.active === true &&
+    staffData.permissions && staffData.permissions[name] === true);
+}
 
 function say(message) {
   $("msg").textContent = message;
@@ -175,17 +254,18 @@ async function busy(form, work) {
   finally { if (button) button.disabled = false; }
 }
 function openTab(name) {
-  for (const tab of ["dashboard","news","people","tx","account"]) {
+  for (const tab of ["dashboard","news","people","tx","staff","account"]) {
     $("t-" + tab).hidden = tab !== name;
   }
   $("bookTab").hidden = !(name === "book" || name === "tx");
   document.querySelectorAll("nav button").forEach(button =>
     button.classList.toggle("on", button.dataset.tab === name));
-  if (name === "dashboard" && isAdmin) {
+  if (name === "dashboard" && hasPermission("dashboard")) {
     generateFinancialReport().catch(fail);
     loadPendingRegistrations().catch(fail);
   }
-  if (name === "people" && isAdmin) renderPeople();
+  if (name === "people" && hasPermission("investors")) renderPeople();
+  if (name === "staff" && isAdmin) loadStaffAccounts().catch(fail);
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(button => {
@@ -306,7 +386,7 @@ async function loadCustomers(selectedId) {
 }
 
 function renderPeople() {
-  if (!isAdmin) return;
+  if (!hasPermission("investors")) return;
   const host = $("peopleList");
   host.textContent = "";
   for (const [id, person] of Object.entries(customers)) {
@@ -328,7 +408,7 @@ function renderPeople() {
 }
 
 async function generateFinancialReport() {
-  if (!isAdmin) return;
+  if (!hasPermission("reports") && !hasPermission("dashboard")) return;
   const balances = {};
   const all = [];
   let deposits = 0, withdrawals = 0;
@@ -390,18 +470,21 @@ function renderReportRows(transactions) {
       receiptId:t.receiptId,investor:t.name,userId:t.id,type:t.type,
       amountPesewas:t.amount,note:t.note,date:t.date
     });
-    const edit = document.createElement("button");
-    edit.className = "gold";
-    edit.textContent = "Edit";
-    edit.onclick = async () => {
-      const current = await getDoc(doc(db,"customers",t.id,"transactions",t.receiptId));
-      if (current.exists()) editTransaction(t.id,t.receiptId,current.data());
-    };
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = "Delete";
-    remove.onclick = () => deleteTransaction(t.id,t.receiptId);
-    wrap.append(receipt,edit,remove);
+    wrap.append(receipt);
+    if (isAdmin) {
+      const edit = document.createElement("button");
+      edit.className = "gold";
+      edit.textContent = "Edit";
+      edit.onclick = async () => {
+        const current = await getDoc(doc(db,"customers",t.id,"transactions",t.receiptId));
+        if (current.exists()) editTransaction(t.id,t.receiptId,current.data());
+      };
+      const remove = document.createElement("button");
+      remove.className = "danger";
+      remove.textContent = "Delete";
+      remove.onclick = () => deleteTransaction(t.id,t.receiptId);
+      wrap.append(edit,remove);
+    }
     action.append(wrap);
   });
 }
@@ -650,29 +733,84 @@ onAuthStateChanged(auth,async user=>{
   $("login").hidden=!!user;$("registrationCard").hidden=!!user;$("register").hidden=true;
   $("account").hidden=!user;$("admin").hidden=!user;$("book").hidden=true;
   $("rows").textContent="";$("who").textContent="";$("total").textContent="";$("holder").textContent="";
-  customers={};isAdmin=false;reportTransactions=[];
-  for(const tab of ["dashboard","news","people","tx","account"]) $("t-"+tab).hidden=true;
+  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];
+  for(const tab of ["dashboard","news","people","tx","staff","account"]) $("t-"+tab).hidden=true;
   $("bookTab").hidden=true;
   if(!user) return;
   try {
     isAdmin=(await getDoc(doc(db,"admins",user.uid))).exists();
-    document.querySelectorAll("nav button").forEach(button=>{
-      button.hidden=button.dataset.for!=="all" && button.dataset.for!==(isAdmin?"admin":"investor");
-    });
-    $("tabs").hidden=false;$("post").hidden=!isAdmin;
-    if(isAdmin) await loadCustomers();
-    else {
+    if (!isAdmin) {
+      const staffSnap = await getDoc(doc(db,"staff",user.uid));
+      if (staffSnap.exists()) {
+        staffData = staffSnap.data();
+        isAccountant = staffData.role === "accountant" && staffData.active === true;
+      }
+    }
+    if (!isAdmin && !isAccountant) {
       const mine=await getDocs(query(collection(db,"customers"),where("authUid","==",user.uid)));
       if(mine.empty) {
-        say("No passbook is linked to this login. If you just registered, wait for office approval.");
+        say("This login is not active or is not linked to an investor passbook. Contact the administrator.");
         await signOut(auth);
         return;
       }
       customers[mine.docs[0].id]=mine.docs[0].data();
+      const investorProfile=mine.docs[0].data();
+      const investorName=investorProfile.name || "Investor";
+      $("accountDisplayName").textContent=investorName;
+      $("accountInitials").textContent=investorName.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
+      $("accountRoleLabel").textContent="Investor";
+      $("accountEmailLabel").textContent=user.email || investorProfile.email || "";
+      $("accountUserIdLabel").textContent="User ID: "+mine.docs[0].id;
+      document.querySelectorAll("nav button").forEach(button=>{
+        button.hidden=button.dataset.for!=="all" && button.dataset.for!=="investor";
+      });
+      $("tabs").hidden=false;
+      $("add").hidden=true;
+      $("bookTab").hidden=false;
       watch(mine.docs[0].id);
+      openTab("news");
+      watchNews();
+      return;
     }
-    openTab(isAdmin?"dashboard":"news");
+
+    $("admin").hidden=false;
+    await loadCustomers();
+    const currentProfile=isAdmin ? ((await getDoc(doc(db,"admins",user.uid))).data() || {}) : (staffData || {});
+    const profileName=currentProfile.name || (isAdmin ? "Administrator" : "Accountant");
+    $("accountDisplayName").textContent=profileName;
+    $("accountInitials").textContent=profileName.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
+    $("accountRoleLabel").textContent=isAdmin ? "Administrator" : "Accountant";
+    $("accountEmailLabel").textContent=user.email || currentProfile.email || "";
+    $("accountUserIdLabel").textContent="User ID: "+(currentProfile.userId || "—");
+    document.querySelectorAll("nav button").forEach(button=>{
+      const allowed = (button.dataset.for || "").split(",");
+      let show = allowed.includes("all") || (isAdmin && allowed.includes("admin"));
+      if (isAccountant) {
+        const tab = button.dataset.tab;
+        if (tab === "news") show = hasPermission("news");
+        if (tab === "dashboard") show = hasPermission("dashboard") || hasPermission("reports");
+        if (tab === "people") show = hasPermission("investors");
+        if (tab === "tx") show = hasPermission("transactions");
+        if (tab === "account") show = true;
+        if (tab === "staff") show = false;
+      }
+      button.hidden = !show;
+    });
+    $("tabs").hidden=false;
+    $("post").hidden=!(isAdmin || hasPermission("news"));
+    $("add").hidden=!(isAdmin || hasPermission("createInvestors"));
+    $("bookTab").hidden=true;
+    const firstTab = isAdmin ? "dashboard" :
+      (hasPermission("dashboard") || hasPermission("reports") ? "dashboard" :
+       hasPermission("transactions") ? "tx" :
+       hasPermission("investors") ? "people" :
+       hasPermission("news") ? "news" : "account");
+    openTab(firstTab);
     watchNews();
+    if (isAccountant && !staffData.active) {
+      say("Your accountant access is currently paused. Contact the administrator.");
+      await signOut(auth);
+    }
   } catch(error) { fail(error); }
 });
 
@@ -721,6 +859,9 @@ $("tx").onsubmit=event=>{
   event.preventDefault();
   busy(event.target,async()=>{
     const id=$("who").value,type=$("type").value;
+    if (type === "Deposit" && !hasPermission("deposit")) return say("Your account is not permitted to record deposits.");
+    if (type === "Withdrawal" && !hasPermission("withdraw")) return say("Your account is not permitted to record withdrawals.");
+    if (!isAdmin && !isAccountant) return say("You are not authorised to record transactions.");
     const amount=Math.round(Number($("amount").value)*100);
     if(!id) return say("Create or choose an investor first.");
     if(!Number.isSafeInteger(amount)||amount<=0) return say("Enter a valid amount above zero.");
@@ -729,12 +870,96 @@ $("tx").onsubmit=event=>{
     if(!confirm(`${type} of ${money(amount)} for ${customers[id].name}?`)) return;
     await addDoc(collection(db,"customers",id,"transactions"),{
       type,amountPesewas:amount,note:$("note").value.trim(),
-      createdAt:serverTimestamp(),by:auth.currentUser.uid
+      createdAt:serverTimestamp(),by:auth.currentUser.uid,
+      recordedByName: isAdmin ? "Administrator" : (staffData?.name || "Accountant")
     });
     event.target.reset();say("Transaction saved.");
     await generateFinancialReport();
   });
 };
+
+const DEFAULT_ACCOUNTANT_PERMISSIONS = {
+  dashboard:true, news:true, investors:true, createInvestors:true, transactions:true,
+  reports:true, deposit:true, withdraw:true
+};
+
+async function loadStaffAccounts() {
+  if (!isAdmin) return;
+  const host=$("staffList");
+  host.textContent="Loading accountant accounts…";
+  const snapshot=await getDocs(collection(db,"staff"));
+  host.textContent="";
+  if(snapshot.empty){host.textContent="No accountant accounts have been created.";return;}
+  snapshot.forEach(item=>{
+    const data=item.data();
+    const card=document.createElement("div");card.className="person";
+    const title=document.createElement("strong");
+    title.textContent=(data.name||"Accountant")+" · "+(data.userId||item.id);
+    const status=document.createElement("div");status.className="staff-status";
+    status.textContent=data.active===true?"Access: OPEN":"Access: CLOSED";
+    const toggle=document.createElement("button");
+    toggle.className=data.active===true?"danger":"gold";
+    toggle.textContent=data.active===true?"Close accountant access":"Open accountant access";
+    toggle.onclick=async()=>{
+      try{
+        await updateDoc(doc(db,"staff",item.id),{active:!(data.active===true),updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+        await loadStaffAccounts();say("Accountant access updated.");
+      }catch(error){fail(error);}
+    };
+    const permissions=document.createElement("div");permissions.className="permission-grid";
+    const labels=[
+      ["dashboard","View dashboard"],["news","View/post news"],
+      ["investors","View investor directory"],["createInvestors","Create investor accounts"],
+      ["transactions","Record transactions"],
+      ["reports","View financial reports"],["deposit","Record deposits"],
+      ["withdraw","Record withdrawals"]
+    ];
+    labels.forEach(([key,label])=>{
+      const wrap=document.createElement("label");
+      const check=document.createElement("input");check.type="checkbox";
+      check.checked=!!data.permissions?.[key];
+      check.onchange=async()=>{
+        try{
+          const current=(await getDoc(doc(db,"staff",item.id))).data();
+          const next={...(current.permissions||{}),[key]:check.checked};
+          await updateDoc(doc(db,"staff",item.id),{permissions:next,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+          say(label+" restriction updated.");
+        }catch(error){check.checked=!check.checked;fail(error);}
+      };
+      wrap.append(check,document.createTextNode(label));permissions.append(wrap);
+    });
+    const info=document.createElement("p");info.className="muted";
+    info.textContent="Transactions are append-only for accountants: they cannot edit or delete any transaction. The administrator retains those controls.";
+    card.append(title,status,toggle,permissions,info);host.append(card);
+  });
+}
+
+$("addAccountant").onsubmit=event=>{
+  event.preventDefault();
+  busy(event.target,async()=>{
+    if(!isAdmin) return say("Only the administrator can create accountant accounts.");
+    const id=$("staffId").value.trim().toLowerCase();
+    const name=$("staffName").value.trim();
+    if(!/^[a-z0-9]{3,20}$/.test(id)) return say("Accountant User ID must contain 3–20 letters or numbers.");
+    const reserved=await getDoc(doc(db,"registrationUserIds",id));
+    const customer=await getDoc(doc(db,"customers",id));
+    if(reserved.exists()||customer.exists()) return say("That User ID is already in use.");
+    await setPersistence(second,inMemoryPersistence);
+    const made=await createUserWithEmailAndPassword(second,loginEmail(id),$("staffPw").value);
+    await setDoc(doc(db,"registrationUserIds",id),{uid:made.user.uid});
+    await setDoc(doc(db,"staff",made.user.uid),{
+      role:"accountant",active:true,name,userId:id,
+      phone:$("staffPhone").value.trim(),email:$("staffEmail").value.trim().toLowerCase(),
+      permissions:{...DEFAULT_ACCOUNTANT_PERMISSIONS},
+      createdAt:serverTimestamp(),createdBy:auth.currentUser.uid
+    });
+    await signOut(second);
+    event.target.reset();
+    await loadStaffAccounts();
+    say("Accountant login created. Share the User ID and temporary password privately.");
+  });
+};
+
 $("change").onsubmit=event=>{
   event.preventDefault();
   busy(event.target,async()=>{
@@ -744,7 +969,10 @@ $("change").onsubmit=event=>{
     event.target.reset();say("Password changed.");
   });
 };
+$("accountPassbookLink").onclick=()=>{if(isAdmin||isAccountant)openTab("tx");else openTab("book");};
+$("accountPassbookLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("accountPassbookLink").click();}};
 $("out").onclick=()=>{say("");signOut(auth);};
+$("out").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("out").click();}};
 
 </script>
 </body></html>
