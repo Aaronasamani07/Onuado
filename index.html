@@ -119,5 +119,632 @@ nav button.on{color:#1f2a5c;box-shadow:inset 0 3px #d4a84f}
 <button type="button" data-tab="account" data-for="all">⚙️<span>Account</span></button>
 </nav>
 <footer>We build trust with the trusted people</footer>
-<script type="module" src="./firebase.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signOut, onAuthStateChanged, updatePassword, reauthenticateWithCredential,
+  EmailAuthProvider, setPersistence, browserSessionPersistence, inMemoryPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, setDoc, addDoc, query, where,
+  orderBy, onSnapshot, getDocs, serverTimestamp, deleteDoc, limit, updateDoc,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAKOw3jlJP0XjASue86PKisRqGIwA4sYjE",
+  authDomain: "onuado-1779a.firebaseapp.com",
+  projectId: "onuado-1779a",
+  storageBucket: "onuado-1779a.firebasestorage.app",
+  messagingSenderId: "653616886967",
+  appId: "1:653616886967:web:8812b49811a3ee2a8e4932"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const secondApp = initializeApp(firebaseConfig, "creator");
+const second = getAuth(secondApp);
+const $ = id => document.getElementById(id);
+const loginEmail = id => id.trim().toLowerCase() + "@onuado.example";
+const money = p => (p < 0 ? "-" : "") + "GH¢ " +
+  (Math.abs(p) / 100).toLocaleString("en-GB", {minimumFractionDigits:2, maximumFractionDigits:2});
+
+let customers = {};
+let balance = null;
+let stop = null;
+let stopNews = null;
+let isAdmin = false;
+let reportTransactions = [];
+
+function say(message) {
+  $("msg").textContent = message;
+  $("msg").hidden = !message;
+}
+function fail(error) {
+  console.error(error);
+  say("Something went wrong: " + (error.code || error.message || "Please try again."));
+}
+async function busy(form, work) {
+  const button = form.querySelector("button[type=submit],button:not([type])");
+  if (button) button.disabled = true;
+  say("");
+  try { await work(); }
+  catch (error) { fail(error); }
+  finally { if (button) button.disabled = false; }
+}
+function openTab(name) {
+  for (const tab of ["dashboard","news","people","tx","account"]) {
+    $("t-" + tab).hidden = tab !== name;
+  }
+  $("bookTab").hidden = !(name === "book" || name === "tx");
+  document.querySelectorAll("nav button").forEach(button =>
+    button.classList.toggle("on", button.dataset.tab === name));
+  if (name === "dashboard" && isAdmin) {
+    generateFinancialReport().catch(fail);
+    loadPendingRegistrations().catch(fail);
+  }
+  if (name === "people" && isAdmin) renderPeople();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => { say(""); openTab(button.dataset.tab); });
+});
+$("showPw").onchange = () => $("pw").type = $("showPw").checked ? "text" : "password";
+
+function watchNews() {
+  if (stopNews) stopNews();
+  stopNews = onSnapshot(
+    query(collection(db,"news"),orderBy("createdAt","desc"),limit(30)),
+    snapshot => {
+      $("feed").textContent = "";
+      if (snapshot.empty) {
+        const p = document.createElement("p");
+        p.textContent = "No updates yet.";
+        $("feed").append(p);
+      }
+      snapshot.forEach(item => {
+        const data = item.data({serverTimestamps:"estimate"});
+        const card = document.createElement("article");
+        card.className = "card post";
+        const title = document.createElement("h2");
+        title.textContent = data.title || "Update";
+        card.append(title);
+        if (data.createdAt?.toDate) {
+          const small = document.createElement("small");
+          small.textContent = data.createdAt.toDate().toLocaleString("en-GB");
+          card.append(small);
+        }
+        const body = document.createElement("p");
+        body.textContent = data.body || "";
+        card.append(body);
+        if (isAdmin) {
+          const remove = document.createElement("button");
+          remove.className = "danger";
+          remove.textContent = "Delete update";
+          remove.onclick = async () => {
+            if (!confirm("Delete this news update?")) return;
+            try { await deleteDoc(doc(db,"news",item.id)); say("News update deleted."); }
+            catch (error) { fail(error); }
+          };
+          card.append(remove);
+        }
+        $("feed").append(card);
+      });
+    }, fail
+  );
+}
+
+function watch(id) {
+  if (stop) { stop(); stop = null; }
+  balance = null;
+  $("rows").textContent = "";
+  $("total").textContent = "";
+  $("book").hidden = !id;
+  if (!id) return;
+  const customer = customers[id];
+  $("holder").textContent = (customer?.name || "Investor") + " (" + id + ")";
+  stop = onSnapshot(
+    query(collection(db,"customers",id,"transactions"),orderBy("createdAt")),
+    snapshot => {
+      let sum = 0;
+      $("rows").textContent = "";
+      snapshot.forEach(item => {
+        const transaction = item.data({serverTimestamps:"estimate"});
+        const amount = Number(transaction.amountPesewas) || 0;
+        const signed = transaction.type === "Deposit" ? amount : -amount;
+        sum += signed;
+        const date = transaction.createdAt?.toDate ? transaction.createdAt.toDate() : new Date();
+        const row = $("rows").insertRow();
+        [date.toLocaleDateString("en-GB"),
+         transaction.type + (transaction.note ? ": " + transaction.note : ""),
+         money(signed)].forEach(value => row.insertCell().textContent = value);
+        row.cells[2].className = signed < 0 ? "out" : "in";
+        const actions = row.insertCell();
+        const wrap = document.createElement("div");
+        wrap.className = "inline-actions";
+        const receipt = document.createElement("button");
+        receipt.textContent = "Receipt";
+        receipt.onclick = () => printReceipt({
+          receiptId:item.id, investor:customer.name, userId:id,
+          type:transaction.type, amountPesewas:amount,
+          note:transaction.note || "", date, balanceAfter:sum
+        });
+        wrap.append(receipt);
+        if (isAdmin) {
+          const edit = document.createElement("button");
+          edit.className = "gold";
+          edit.textContent = "Edit";
+          edit.onclick = () => editTransaction(id,item.id,transaction);
+          const remove = document.createElement("button");
+          remove.className = "danger";
+          remove.textContent = "Delete";
+          remove.onclick = () => deleteTransaction(id,item.id);
+          wrap.append(edit,remove);
+        }
+        actions.append(wrap);
+      });
+      balance = snapshot.metadata.fromCache ? null : sum;
+      $("total").textContent = money(sum);
+    }, fail
+  );
+}
+
+async function loadCustomers(selectedId) {
+  const snapshot = await getDocs(collection(db,"customers"));
+  customers = {};
+  $("who").textContent = "";
+  snapshot.forEach(item => {
+    customers[item.id] = item.data();
+    $("who").add(new Option((item.data().name || "Investor") + " (" + item.id + ")",item.id));
+  });
+  if (selectedId) $("who").value = selectedId;
+  $("count").textContent = Object.keys(customers).length;
+  renderPeople();
+  watch($("who").value);
+}
+
+function renderPeople() {
+  if (!isAdmin) return;
+  const host = $("peopleList");
+  host.textContent = "";
+  for (const [id, person] of Object.entries(customers)) {
+    const box = document.createElement("div");
+    box.className = "person";
+    const details = document.createElement("div");
+    details.textContent =
+      `${person.name || "Investor"} · ${id}\nPhone: ${person.phone || "—"}\nEmail: ${person.email || "—"}\nDOB: ${person.dateOfBirth || "—"}\nLocation: ${person.location || "—"}`;
+    details.style.whiteSpace = "pre-line";
+    box.append(details);
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Delete investor and passbook";
+    remove.onclick = () => deleteInvestor(id);
+    box.append(remove);
+    host.append(box);
+  }
+  if (!Object.keys(customers).length) host.textContent = "No investors found.";
+}
+
+async function generateFinancialReport() {
+  if (!isAdmin) return;
+  const balances = {};
+  const all = [];
+  let deposits = 0, withdrawals = 0;
+  $("investorBalances").textContent = "";
+  $("reportRows").textContent = "";
+  for (const [id, customer] of Object.entries(customers)) {
+    const snapshot = await getDocs(query(
+      collection(db,"customers",id,"transactions"),orderBy("createdAt")
+    ));
+    let investorBalance = 0;
+    snapshot.forEach(item => {
+      const t = item.data();
+      if (!t.createdAt?.toDate) return;
+      const amount = Number(t.amountPesewas);
+      if (!Number.isSafeInteger(amount) || amount <= 0 ||
+          !["Deposit","Withdrawal"].includes(t.type)) return;
+      all.push({id,name:customer.name,date:t.createdAt.toDate(),type:t.type,
+        amount,note:t.note || "",receiptId:item.id});
+      if (t.type === "Deposit") { deposits += amount; investorBalance += amount; }
+      else { withdrawals += amount; investorBalance -= amount; }
+    });
+    balances[id] = investorBalance;
+  }
+  reportTransactions = all.sort((a,b) => b.date - a.date);
+  const net = deposits - withdrawals;
+  $("dashInvestors").textContent = Object.keys(customers).length;
+  $("dashDeposits").textContent = money(deposits);
+  $("dashWithdrawals").textContent = money(withdrawals);
+  $("dashBalance").textContent = money(net);
+  $("dashNet").textContent = money(net);
+  for (const [id,value] of Object.entries(balances)) {
+    const row = $("investorBalances").insertRow();
+    row.insertCell().textContent = (customers[id].name || "Investor") + " (" + id + ")";
+    row.insertCell().textContent = money(value);
+    const actions = row.insertCell();
+    const button = document.createElement("button");
+    button.className = "danger";
+    button.textContent = "Delete";
+    button.style.cssText = "width:auto;margin:0;padding:7px;font-size:11px";
+    button.onclick = () => deleteInvestor(id);
+    actions.append(button);
+  }
+  renderReportRows(filteredTransactions());
+}
+
+function renderReportRows(transactions) {
+  $("reportRows").textContent = "";
+  transactions.forEach(t => {
+    const row = $("reportRows").insertRow();
+    [t.date.toLocaleDateString("en-GB"),t.name,t.type,
+      money(t.type === "Deposit" ? t.amount : -t.amount)]
+      .forEach(value => row.insertCell().textContent = value);
+    const action = row.insertCell();
+    const wrap = document.createElement("div");
+    wrap.className = "inline-actions";
+    const receipt = document.createElement("button");
+    receipt.textContent = "Receipt";
+    receipt.onclick = () => printReceipt({
+      receiptId:t.receiptId,investor:t.name,userId:t.id,type:t.type,
+      amountPesewas:t.amount,note:t.note,date:t.date
+    });
+    const edit = document.createElement("button");
+    edit.className = "gold";
+    edit.textContent = "Edit";
+    edit.onclick = async () => {
+      const current = await getDoc(doc(db,"customers",t.id,"transactions",t.receiptId));
+      if (current.exists()) editTransaction(t.id,t.receiptId,current.data());
+    };
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Delete";
+    remove.onclick = () => deleteTransaction(t.id,t.receiptId);
+    wrap.append(receipt,edit,remove);
+    action.append(wrap);
+  });
+}
+
+function filteredTransactions() {
+  const start = $("reportStart").value, end = $("reportEnd").value;
+  return reportTransactions.filter(t => {
+    const day = [t.date.getFullYear(),String(t.date.getMonth()+1).padStart(2,"0"),
+      String(t.date.getDate()).padStart(2,"0")].join("-");
+    return (!start || day >= start) && (!end || day <= end);
+  });
+}
+$("generateReport").onclick = () => {
+  if ($("reportStart").value && $("reportEnd").value &&
+      $("reportStart").value > $("reportEnd").value)
+    return say("Start date cannot be after end date.");
+  renderReportRows(filteredTransactions());
+  say("Report updated.");
+};
+$("exportCSV").onclick = () => {
+  const data = filteredTransactions();
+  const esc = value => '"' + String(value ?? "").replace(/"/g,'""') + '"';
+  const lines = [["Date","Investor","User ID","Type","Amount GH¢","Note"],
+    ...data.map(t => [t.date.toLocaleDateString("en-GB"),t.name,t.id,t.type,
+      (t.amount/100).toFixed(2),t.note])];
+  const blob = new Blob(["\uFEFF"+lines.map(row=>row.map(esc).join(",")).join("\r\n")],
+    {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "Onuado_Financial_Report.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+$("printReport").onclick = () => {
+  if ($("reportStart").value && $("reportEnd").value &&
+      $("reportStart").value > $("reportEnd").value)
+    return say("Start date cannot be after end date.");
+  renderReportRows(filteredTransactions());
+  window.print();
+};
+
+async function editTransaction(customerId, transactionId, oldData) {
+  if (!isAdmin) return;
+  const amountInput = prompt("Correct amount in GH¢:",(Number(oldData.amountPesewas)/100).toFixed(2));
+  if (amountInput === null) return;
+  const pesewas = Math.round(Number(amountInput) * 100);
+  if (!Number.isSafeInteger(pesewas) || pesewas <= 0) return say("Enter a valid amount above zero.");
+  const type = prompt("Transaction type: Deposit or Withdrawal",oldData.type);
+  if (type === null) return;
+  if (!["Deposit","Withdrawal"].includes(type)) return say("Type must be Deposit or Withdrawal.");
+  const note = prompt("Transaction note:",oldData.note || "");
+  if (note === null) return;
+  if (!confirm("Save the corrected transaction?")) return;
+  try {
+    await updateDoc(doc(db,"customers",customerId,"transactions",transactionId),{
+      amountPesewas:pesewas,type,note:note.trim(),
+      editedAt:serverTimestamp(),editedBy:auth.currentUser.uid
+    });
+    say("Transaction updated. Balance will recalculate automatically.");
+    await generateFinancialReport();
+  } catch (error) { fail(error); }
+}
+
+async function deleteTransaction(customerId, transactionId) {
+  if (!isAdmin) return;
+  if (!confirm("Permanently delete this transaction? The investor balance and reports will be recalculated.")) return;
+  try {
+    await deleteDoc(doc(db,"customers",customerId,"transactions",transactionId));
+    say("Transaction deleted.");
+    await generateFinancialReport();
+  } catch (error) { fail(error); }
+}
+
+async function deleteInvestor(id) {
+  if (!isAdmin) return;
+  const person = customers[id];
+  if (!person) return;
+  const confirmation = prompt(
+    `This permanently removes ${person.name || id}'s Firestore passbook and transaction records.\n\n` +
+    `It does NOT delete their Firebase Authentication login.\nType DELETE ${id} to confirm:`
+  );
+  if (confirmation !== `DELETE ${id}`) return say("Investor deletion cancelled.");
+  try {
+    const txSnapshot = await getDocs(collection(db,"customers",id,"transactions"));
+    // Firestore batches support up to 500 writes. Delete in safe-sized batches.
+    let batch = writeBatch(db), count = 0;
+    for (const transaction of txSnapshot.docs) {
+      batch.delete(transaction.ref);
+      count++;
+      if (count === 450) { await batch.commit(); batch = writeBatch(db); count = 0; }
+    }
+    if (count) await batch.commit();
+
+    const cleanup = writeBatch(db);
+    cleanup.delete(doc(db,"customers",id));
+    if (person.authUid) {
+      cleanup.delete(doc(db,"members",person.authUid));
+      cleanup.delete(doc(db,"registrationRequests",person.authUid));
+    }
+    cleanup.delete(doc(db,"registrationUserIds",id));
+    await cleanup.commit();
+
+    await loadCustomers();
+    await generateFinancialReport();
+    say("Investor passbook and Firestore records deleted. Their Authentication login still exists; remove it using a secure Admin SDK Cloud Function.");
+  } catch (error) { fail(error); }
+}
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g,ch=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function openPrintDocument(title,body) {
+  const win = window.open("","_blank");
+  if (!win) return say("Allow pop-ups for this site to print or save PDFs.");
+  win.document.open();
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${safeText(title)}</title>
+  <style>body{font-family:Arial,sans-serif;color:#17213d;margin:32px;line-height:1.5}
+  header{border-bottom:3px solid #d4a84f;padding-bottom:14px;margin-bottom:22px}
+  h1{font-size:21px;margin:0}h2{font-size:17px;margin:22px 0 8px}
+  .muted{color:#68718b;font-size:12px}.panel{border:1px solid #d9deea;border-radius:10px;padding:16px;margin:14px 0}
+  .amount{font-size:27px;font-weight:800;margin:6px 0}table{width:100%;border-collapse:collapse;margin-top:12px}
+  td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #e5e8ef}th{font-size:11px;text-transform:uppercase;color:#59627d}
+  .right{text-align:right}footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;font-size:11px;color:#68718b}
+  @media print{body{margin:18mm}}</style></head><body>${body}
+  <footer>Onuado Business Centre · Sefwi Bokabo<br>We build trust with the trusted people</footer>
+  <script>window.addEventListener("load",()=>setTimeout(()=>window.print(),250));<\/script>
+  </body></html>`);
+  win.document.close();
+}
+function printReceipt(t) {
+  const date = t.date instanceof Date ? t.date : new Date(t.date);
+  const body = `<header><h1>Onuado Business Centre</h1><div class="muted">Sefwi Bokabo · Transaction receipt</div></header>
+  <h2>Transaction Receipt</h2><div class="panel">
+  <div class="muted">Receipt reference</div><strong>${safeText(t.receiptId)}</strong>
+  <div class="muted">Transaction date</div><strong>${safeText(date.toLocaleString("en-GB"))}</strong>
+  <div class="muted">Investor</div><strong>${safeText(t.investor)} (${safeText(t.userId)})</strong>
+  <div class="muted">Transaction type</div><strong>${safeText(t.type)}</strong>
+  <div class="muted">Amount</div><div class="amount">${safeText(money(t.amountPesewas))}</div>
+  <div class="muted">Note</div><strong>${safeText(t.note || "—")}</strong></div>
+  <p class="muted">Generated from the digital passbook transaction record.</p>
+  <p style="margin-top:38px">____________________________<br>Authorised signature</p>`;
+  openPrintDocument("Onuado Transaction Receipt",body);
+}
+$("downloadPassbook").onclick = () => {
+  const id = Object.keys(customers).find(key =>
+    customers[key].name + " (" + key + ")" === $("holder").textContent);
+  if (!id) return say("Passbook details are not ready yet.");
+  const transactions = [...$("rows").querySelectorAll("tr")].map(row =>
+    [...row.cells].slice(0,3).map(cell=>cell.textContent));
+  const body = `<header><h1>Onuado Business Centre</h1><div class="muted">Sefwi Bokabo · Investor Digital Passbook</div></header>
+  <h2>Investor Passbook</h2><div class="panel"><div class="muted">Account holder</div>
+  <strong>${safeText(customers[id].name)} (${safeText(id)})</strong>
+  <div class="muted">Current balance</div><div class="amount">${safeText($("total").textContent || money(0))}</div>
+  <div class="muted">Generated: ${safeText(new Date().toLocaleString("en-GB"))}</div></div>
+  <h2>Transaction history</h2><table><thead><tr><th>Date</th><th>Details</th><th class="right">Amount</th></tr></thead><tbody>
+  ${transactions.map(row=>`<tr><td>${safeText(row[0])}</td><td>${safeText(row[1])}</td><td class="right">${safeText(row[2])}</td></tr>`).join("")}
+  </tbody></table>`;
+  openPrintDocument("Onuado Investor Passbook",body);
+};
+
+$("showRegister").onclick = () => {
+  $("login").hidden = true; $("registrationCard").hidden = true;
+  $("register").hidden = false; say("");
+};
+$("cancelRegister").onclick = () => {
+  $("register").hidden = true; $("login").hidden = false;
+  $("registrationCard").hidden = false; say("");
+};
+
+$("register").onsubmit = event => {
+  event.preventDefault();
+  busy(event.target,async()=>{
+    const name=$("regName").value.trim();
+    const id=$("regId").value.trim().toLowerCase();
+    const phone=$("regPhone").value.trim();
+    const contactEmail=$("regEmail").value.trim().toLowerCase();
+    const dateOfBirth=$("regDob").value;
+    const location=$("regLocation").value.trim();
+    const password=$("regPw").value;
+    if (!/^[a-z0-9]{3,20}$/.test(id)) return say("User ID must contain 3–20 letters or numbers.");
+    if (password !== $("regPw2").value) return say("Passwords do not match.");
+    const reserved=await getDoc(doc(db,"registrationUserIds",id));
+    const customer=await getDoc(doc(db,"customers",id));
+    if (reserved.exists() || customer.exists()) return say("That User ID is already in use.");
+    const credential=await createUserWithEmailAndPassword(auth,loginEmail(id),password);
+    await setDoc(doc(db,"registrationUserIds",id),{uid:credential.user.uid});
+    await setDoc(doc(db,"registrationRequests",credential.user.uid),{
+      name,userId:id,phone,email:contactEmail,dateOfBirth,location,
+      authUid:credential.user.uid,status:"pending",createdAt:serverTimestamp()
+    });
+    event.target.reset();
+    await signOut(auth);
+    $("register").hidden=true; $("login").hidden=false; $("registrationCard").hidden=true;
+    say("Registration submitted. Your passbook will be available after office approval.");
+  });
+};
+
+async function loadPendingRegistrations() {
+  if (!isAdmin) return;
+  const host=$("pendingRegistrations");
+  host.textContent="Loading registrations…";
+  const snapshot=await getDocs(query(collection(db,"registrationRequests"),where("status","==","pending")));
+  host.textContent="";
+  if (snapshot.empty) { host.textContent="No pending registrations."; return; }
+  snapshot.forEach(item=>{
+    const r=item.data(),card=document.createElement("div");
+    card.className="person";
+    const info=document.createElement("div");
+    info.textContent=`${r.name || "Unnamed"} · ID: ${r.userId || "—"}\nPhone: ${r.phone || "—"}\nEmail: ${r.email || "—"}\nDOB: ${r.dateOfBirth || "—"}\nLocation: ${r.location || "—"}`;
+    info.style.whiteSpace="pre-line";
+    card.append(info);
+    const approve=document.createElement("button");
+    approve.textContent="Approve investor";
+    approve.onclick=async()=>{
+      if(!confirm(`Approve ${r.name || r.userId} and activate the passbook?`)) return;
+      approve.disabled=true;
+      try {
+        const id=String(r.userId || "").toLowerCase();
+        if(!/^[a-z0-9]{3,20}$/.test(id)) throw new Error("Invalid requested User ID.");
+        const customerRef=doc(db,"customers",id);
+        const existing=await getDoc(customerRef);
+        if(existing.exists() && existing.data().authUid !== r.authUid)
+          throw new Error("This User ID is already in use.");
+        await setDoc(customerRef,{
+          name:r.name,authUid:r.authUid,phone:r.phone || "",email:r.email || "",
+          dateOfBirth:r.dateOfBirth || "",location:r.location || ""
+        });
+        await setDoc(doc(db,"members",r.authUid),{id});
+        await setDoc(doc(db,"registrationRequests",item.id),{
+          status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid
+        },{merge:true});
+        await loadCustomers(id);
+        await loadPendingRegistrations();
+        say("Investor approved.");
+      } catch(error) { approve.disabled=false; fail(error); }
+    };
+    card.append(approve);host.append(card);
+  });
+}
+
+onAuthStateChanged(auth,async user=>{
+  if(stop){stop();stop=null;}
+  if(stopNews){stopNews();stopNews=null;}
+  $("tabs").hidden=true;$("feed").textContent="";$("post").hidden=true;
+  $("login").hidden=!!user;$("registrationCard").hidden=!!user;$("register").hidden=true;
+  $("account").hidden=!user;$("admin").hidden=!user;$("book").hidden=true;
+  $("rows").textContent="";$("who").textContent="";$("total").textContent="";$("holder").textContent="";
+  customers={};isAdmin=false;reportTransactions=[];
+  for(const tab of ["dashboard","news","people","tx","account"]) $("t-"+tab).hidden=true;
+  $("bookTab").hidden=true;
+  if(!user) return;
+  try {
+    isAdmin=(await getDoc(doc(db,"admins",user.uid))).exists();
+    document.querySelectorAll("nav button").forEach(button=>{
+      button.hidden=button.dataset.for!=="all" && button.dataset.for!==(isAdmin?"admin":"investor");
+    });
+    $("tabs").hidden=false;$("post").hidden=!isAdmin;
+    if(isAdmin) await loadCustomers();
+    else {
+      const mine=await getDocs(query(collection(db,"customers"),where("authUid","==",user.uid)));
+      if(mine.empty) {
+        say("No passbook is linked to this login. If you just registered, wait for office approval.");
+        await signOut(auth);
+        return;
+      }
+      customers[mine.docs[0].id]=mine.docs[0].data();
+      watch(mine.docs[0].id);
+    }
+    openTab(isAdmin?"dashboard":"news");
+    watchNews();
+  } catch(error) { fail(error); }
+});
+
+$("login").onsubmit=event=>{
+  event.preventDefault();
+  busy(event.target,async()=>{
+    await setPersistence(auth,browserSessionPersistence);
+    await signInWithEmailAndPassword(auth,loginEmail($("uid").value),$("pw").value);
+    event.target.reset();
+  });
+};
+$("add").onsubmit=event=>{
+  event.preventDefault();
+  busy(event.target,async()=>{
+    const id=$("newId").value.trim().toLowerCase();
+    const name=$("newName").value.trim();
+    const phone=$("newPhone").value.trim();
+    const contactEmail=$("newEmail").value.trim().toLowerCase();
+    const dateOfBirth=$("newDob").value,location=$("newLocation").value.trim();
+    if(!/^[a-z0-9]{3,20}$/.test(id)) return say("User ID must be 3–20 letters or numbers.");
+    const exists=await getDoc(doc(db,"customers",id));
+    const reserved=await getDoc(doc(db,"registrationUserIds",id));
+    if(exists.exists() || reserved.exists()) return say("That User ID is already in use.");
+    await setPersistence(second,inMemoryPersistence);
+    const made=await createUserWithEmailAndPassword(second,loginEmail(id),$("newPw").value);
+    const customerRef=doc(db,"customers",id);
+    await setDoc(customerRef,{name,authUid:made.user.uid,phone,email:contactEmail,dateOfBirth,location});
+    await setDoc(doc(db,"members",made.user.uid),{id});
+    await signOut(second);
+    event.target.reset();
+    await loadCustomers(id);
+    say("Investor login created. Share the temporary password privately.");
+  });
+};
+$("post").onsubmit=event=>{
+  event.preventDefault();
+  busy(event.target,async()=>{
+    const title=$("title").value.trim(),body=$("newsText").value.trim();
+    if(!title||!body) return say("Enter a title and message.");
+    await addDoc(collection(db,"news"),{title,body,createdAt:serverTimestamp(),by:auth.currentUser.uid});
+    event.target.reset();say("News update published.");
+  });
+};
+$("who").onchange=()=>watch($("who").value);
+$("tx").onsubmit=event=>{
+  event.preventDefault();
+  busy(event.target,async()=>{
+    const id=$("who").value,type=$("type").value;
+    const amount=Math.round(Number($("amount").value)*100);
+    if(!id) return say("Create or choose an investor first.");
+    if(!Number.isSafeInteger(amount)||amount<=0) return say("Enter a valid amount above zero.");
+    if(balance===null) return say("Balance is still loading. Try again.");
+    if(type==="Withdrawal"&&amount>balance) return say("Withdrawal exceeds the investor's balance.");
+    if(!confirm(`${type} of ${money(amount)} for ${customers[id].name}?`)) return;
+    await addDoc(collection(db,"customers",id,"transactions"),{
+      type,amountPesewas:amount,note:$("note").value.trim(),
+      createdAt:serverTimestamp(),by:auth.currentUser.uid
+    });
+    event.target.reset();say("Transaction saved.");
+    await generateFinancialReport();
+  });
+};
+$("change").onsubmit=event=>{
+  event.preventDefault();
+  busy(event.target,async()=>{
+    const user=auth.currentUser;
+    await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,$("oldPw").value));
+    await updatePassword(user,$("nextPw").value);
+    event.target.reset();say("Password changed.");
+  });
+};
+$("out").onclick=()=>{say("");signOut(auth);};
+
+</script>
 </body></html>
