@@ -3,188 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Onuado Passbook</title>
+<title>Onuado Business Centre | Digital Passbook</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#17213d;line-height:1.45;background:radial-gradient(circle at 90% 0,rgba(212,168,79,.28),transparent 40%),linear-gradient(165deg,#0d1638,#1f2a5c 55%,#31447f) fixed;padding-bottom:76px}
 header{display:flex;gap:12px;align-items:center;justify-content:center;color:#fff;padding:22px 16px 8px}
-.logo{width:48px;height:48px;border-radius:14px;background:#d4a84f;color:#0d1638;display:grid;place-items:center}
-.logo .i{width:28px;height:28px}
+.logo{width:48px;height:48px;border-radius:14px;background:#d4a84f;color:#0d1638;display:grid;place-items:center;font-size:25px;font-weight:800}
 h1{margin:0;font-size:19px}header small{color:#cbd3ee}
 h2{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:16px}
-main{max-width:520px;margin:auto;padding:14px}
+main{max-width:760px;margin:auto;padding:14px}
 .card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 label{display:block;font-size:13px;color:#59627d;margin-top:10px}
-input,select{width:100%;padding:12px;font-size:16px;margin-top:4px;border:1px solid #cfd5e6;border-radius:10px;background:#f8f9fd;color:inherit}
-input:focus,select:focus{outline:2px solid #d4a84f;border-color:transparent}
+input,select,textarea{width:100%;;padding:12px;font:inherit;font-size:16px;margin-top:4px;border:1px solid #cfd5e6;border-radius:10px;background:#f8f9fd;color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #d4a84f;border-color:transparent}
 input[type=checkbox]{width:auto;margin:0 6px 0 0}
-button{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;padding:13px;margin-top:14px;font-size:16px;font-weight:600;background:#1f2a5c;color:#fff;border:0;border-radius:10px;cursor:pointer}
-button:disabled{opacity:.5}
+button{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;padding:12px;margin-top:12px;font-size:15px;font-weight:600;background:#1f2a5c;color:#fff;border:0;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#68718b}button.danger{background:#b3362c}button.gold{background:#a87920}
 #out{background:transparent;border:1px solid #1f2a5c;margin:0 0 14px;color:#1f2a5c}
-summary{cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
 .hero{background:linear-gradient(135deg,#d4a84f,#f0d693);color:#14193a}
-.total{font-size:36px;font-weight:800}
+.total{font-size:34px;font-weight:800;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{color:#59627d;font-size:11px;text-transform:uppercase}
-th,td{text-align:left;padding:9px 4px;border-bottom:1px solid #e8ebf4;vertical-align:top}
-td:last-child,th:last-child{text-align:right;white-space:nowrap}
+th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #e8ebf4;vertical-align:top}
+td:last-child,th:last-child{text-align:right}
 td.in{color:#137a47;font-weight:600}td.out{color:#b3362c;font-weight:600}
 footer{text-align:center;color:#cbd3ee;font-size:13px;padding:8px 16px 24px}
-#msg{position:sticky;top:0;z-index:3;background:#ffe8a3;color:#4a3800;padding:11px 16px;text-align:center}
+#msg{position:sticky;top:0;z-index:5;background:#ffe8a3;color:#4a3800;padding:11px 16px;text-align:center}
 [hidden]{display:none!important}
-textarea{width:100%;padding:12px;font:inherit;font-size:16px;margin-top:4px;border:1px solid #cfd5e6;border-radius:10px;background:#f8f9fd}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.25);z-index:2;overflow-x:auto}
-nav button{flex:1;min-width:58px;flex-direction:column;gap:3px;margin:0;padding:10px 2px;border-radius:0;background:none;color:#6b7390;font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.25);z-index:4;overflow-x:auto}
+nav button{flex:1;min-width:65px;flex-direction:column;gap:3px;margin:0;padding:10px 2px;border-radius:0;background:none;color:#6b7390;font-size:11px}
 nav button.on{color:#1f2a5c;box-shadow:inset 0 3px #d4a84f}
-.post h2{margin-bottom:2px}.post small{color:#6b7390}.post p{white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}.post button{width:auto;padding:7px 12px;font-size:13px;background:#b3362c}
+.post h2{margin-bottom:2px}.post small,.muted{color:#6b7390}.post p{white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{border:1px solid #e8ebf4;border-radius:12px;padding:12px}
 .stat small{display:block;color:#59627d}.stat strong{font-size:19px;overflow-wrap:anywhere}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.actions button{font-size:13px;padding:11px}
-@media print{
- .no-print{display:none!important}
- body{background:white!important;color:black!important;padding:0!important}
- header,nav,footer,#msg,#login,#t-news,#t-people,#t-tx,#t-account,#post,.no-print{display:none!important}
- main{max-width:none;padding:0}
- #admin,#t-dashboard{display:block!important}
- .card{box-shadow:none!important;border:1px solid #ddd;break-inside:avoid}
- button{display:none!important}
- table{font-size:10px}
-}
+.actions button{font-size:13px;padding:10px}
+.inline-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.inline-actions button{width:auto;margin:3px 0;padding:7px 9px;font-size:11px}
+.person{border-top:1px solid #e8ebf4;padding:12px 0;overflow-wrap:anywhere}
+@media(max-width:520px){main{padding:10px}.card{padding:14px}.total{font-size:29px}table{font-size:11px}th,td{padding:7px 3px}.actions{grid-template-columns:1fr}}
+@media print{nav,header,footer,#msg,.no-print,#login,#registrationCard,#register{display:none!important}body{background:white!important;padding:0!important}main{max-width:none;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg></div>
-<div><h1>Onuado Business Centre</h1><small>Sefwi Bokabo · Digital Passbook</small></div>
-</header>
+<header><div class="logo">O</div><div><h1>Onuado Business Centre</h1><small>Sefwi Bokabo · Digital Passbook</small></div></header>
 <div id="msg" role="status" hidden></div>
 <main>
 <form class="card" id="login">
 <h2>🔒 Sign in to your passbook</h2>
 <label for="uid">User ID</label><input id="uid" autocomplete="username" autocapitalize="none" required>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
-<label><input type="checkbox" onchange="document.getElementById('pw').type=this.checked?'text':'password'">Show password</label>
+<label><input type="checkbox" id="showPw">Show password</label>
 <button>Sign in</button>
 </form>
-
-<div class="card" id="registrationCard">
-  <h2>📝 New investor?</h2>
-  <p>Create an investor login. Your passbook will become available after the office approves your registration.</p>
-  <button type="button" id="showRegister">Register as an investor</button>
-</div>
-
+<div class="card" id="registrationCard"><h2>📝 New investor?</h2><p>Create an investor login. Your passbook becomes available after office approval.</p><button type="button" id="showRegister">Register as an investor</button></div>
 <form class="card" id="register" hidden>
-  <h2>Investor registration</h2>
-  <label for="regName">Full name</label>
-  <input id="regName" autocomplete="name" required>
-  <label for="regId">Choose a User ID</label>
-  <input id="regId" autocapitalize="none" minlength="3" maxlength="20" pattern="[A-Za-z0-9]{3,20}" placeholder="3–20 letters or numbers" required>
-  <label for="regPhone">Phone number</label>
-  <input id="regPhone" type="tel" autocomplete="tel" placeholder="e.g. 0241234567" required>
-  <label for="regEmail">Email address</label>
-  <input id="regEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
-  <label for="regDob">Date of birth</label>
-  <input id="regDob" type="date" autocomplete="bday" required>
-  <label for="regLocation">Location / town</label>
-  <input id="regLocation" autocomplete="address-level2" placeholder="e.g. Sefwi Bokabo" required>
-  <label for="regPw">Password (8 or more characters)</label>
-  <input id="regPw" type="password" autocomplete="new-password" minlength="8" required>
-  <label for="regPw2">Confirm password</label>
-  <input id="regPw2" type="password" autocomplete="new-password" minlength="8" required>
-  <button>Create registration</button>
-  <button type="button" id="cancelRegister" style="background:#68718b">Back to sign in</button>
+<h2>Investor registration</h2>
+<label for="regName">Full name</label><input id="regName" autocomplete="name" required>
+<label for="regId">Choose a User ID</label><input id="regId" autocapitalize="none" minlength="3" maxlength="20" pattern="[A-Za-z0-9]{3,20}" required>
+<label for="regPhone">Phone number</label><input id="regPhone" type="tel" autocomplete="tel" placeholder="e.g. 0241234567" required>
+<label for="regEmail">Email address</label><input id="regEmail" type="email" autocomplete="email" required>
+<label for="regDob">Date of birth</label><input id="regDob" type="date" autocomplete="bday" required>
+<label for="regLocation">Location / town</label><input id="regLocation" autocomplete="address-level2" placeholder="e.g. Sefwi Bokabo" required>
+<label for="regPw">Password (8 or more characters)</label><input id="regPw" type="password" autocomplete="new-password" minlength="8" required>
+<label for="regPw2">Confirm password</label><input id="regPw2" type="password" autocomplete="new-password" minlength="8" required>
+<button>Create registration</button><button type="button" class="secondary" id="cancelRegister">Back to sign in</button>
 </form>
 
 <div id="admin" hidden>
 <section id="t-dashboard" hidden>
-<div class="card">
-<h2>⏳ Pending investor registrations</h2>
-<p class="muted">Review and approve new investor applications before their passbooks are activated.</p>
-<div id="pendingRegistrations"><p>No pending registrations loaded.</p></div>
-</div>
-<div class="card hero"><h2>📊 Financial Dashboard</h2><div>Total funds held</div><div class="total" id="dashBalance">GH¢ 0.00</div></div>
-<div class="card">
-<h2>Business statistics</h2>
-<div class="stat-grid">
+<div class="card"><h2>⏳ Pending investor registrations</h2><p class="muted">Review applications and approve new passbooks.</p><div id="pendingRegistrations">No pending registrations loaded.</div></div>
+<div class="card hero"><h2>📊 Financial dashboard</h2><div>Total funds held (recorded net)</div><div class="total" id="dashBalance">GH¢ 0.00</div></div>
+<div class="card"><h2>Business statistics</h2><div class="stat-grid">
 <div class="stat"><small>Registered investors</small><strong id="dashInvestors">0</strong></div>
 <div class="stat"><small>Total deposits</small><strong id="dashDeposits">GH¢ 0.00</strong></div>
 <div class="stat"><small>Total withdrawals</small><strong id="dashWithdrawals">GH¢ 0.00</strong></div>
 <div class="stat"><small>Net cash movement</small><strong id="dashNet">GH¢ 0.00</strong></div>
-</div>
-</div>
-<div class="card">
-<h2>Financial reports</h2>
-<label for="reportStart">Start date</label><input type="date" id="reportStart">
-<label for="reportEnd">End date</label><input type="date" id="reportEnd">
-<div class="actions">
-<button type="button" id="generateReport">Apply dates</button>
-<button type="button" id="exportCSV">Export CSV</button>
-</div>
-<button type="button" id="printReport">Print / Save PDF</button>
-<p><small>Choose Print, then select “Save as PDF” on your device.</small></p>
-</div>
-<div class="card"><h2>Investor balances</h2><table><thead><tr><th>Investor</th><th>Balance</th></tr></thead><tbody id="investorBalances"></tbody></table></div>
-<div class="card"><h2>Report transactions</h2><table><thead><tr><th>Date</th><th>Investor</th><th>Type</th><th>Amount</th><th class="no-print">Receipt</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+</div></div>
+<div class="card"><h2>Financial reports</h2><label for="reportStart">Start date</label><input type="date" id="reportStart"><label for="reportEnd">End date</label><input type="date" id="reportEnd">
+<div class="actions"><button type="button" id="generateReport">Apply dates</button><button type="button" id="exportCSV">Export CSV</button></div><button type="button" id="printReport">Print / Save PDF</button><p class="muted">Choose Print, then select Save as PDF.</p></div>
+<div class="card"><h2>Investor balances and management</h2><div style="overflow-x:auto"><table><thead><tr><th>Investor</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="investorBalances"></tbody></table></div></div>
+<div class="card"><h2>Report transactions</h2><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Investor</th><th>Type</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
 </section>
-
 <section id="t-news" hidden>
-<form class="card" id="post" hidden>
-<h2>📢 Post an update</h2>
-<label for="title">Title</label><input id="title" maxlength="80" required>
-<label for="text">Message</label><textarea id="text" rows="4" maxlength="1000" required></textarea>
-<button>Publish to all investors</button>
-</form>
-<div id="feed"></div>
+<form class="card" id="post" hidden><h2>📢 Post an update</h2><label for="title">Title</label><input id="title" maxlength="80" required><label for="newsText">Message</label><textarea id="newsText" rows="4" maxlength="1000" required></textarea><button>Publish to all investors</button></form><div id="feed"></div>
 </section>
-
 <section id="t-people" hidden>
 <div class="card hero"><div>Registered investors</div><div class="total" id="count">0</div></div>
-<form class="card" id="add">
-<h2>👥 Create investor login</h2>
+<form class="card" id="add"><h2>👥 Create investor login</h2>
 <label for="newName">Full name</label><input id="newName" autocomplete="name" required>
-<label for="newId">User ID</label><input id="newId" placeholder="e.g. ob001" autocapitalize="none" required>
-<label for="newPhone">Phone number</label><input id="newPhone" type="tel" autocomplete="tel" required>
-<label for="newEmail">Email address</label><input id="newEmail" type="email" autocomplete="email" required>
-<label for="newDob">Date of birth</label><input id="newDob" type="date" autocomplete="bday" required>
-<label for="newLocation">Location / town</label><input id="newLocation" autocomplete="address-level2" placeholder="e.g. Sefwi Bokabo" required>
-<label for="newPw">Password (8 or more characters)</label><input id="newPw" type="password" autocomplete="new-password" minlength="8" required>
-<button>Create investor</button>
-</form>
+<label for="newId">User ID</label><input id="newId" autocapitalize="none" pattern="[A-Za-z0-9]{3,20}" required>
+<label for="newPhone">Phone number</label><input id="newPhone" type="tel" required>
+<label for="newEmail">Email address</label><input id="newEmail" type="email" required>
+<label for="newDob">Date of birth</label><input id="newDob" type="date" required>
+<label for="newLocation">Location / town</label><input id="newLocation" required>
+<label for="newPw">Temporary password (8 or more characters)</label><input id="newPw" type="password" minlength="8" required><button>Create investor</button></form>
+<div class="card"><h2>Investor directory</h2><div id="peopleList"></div></div>
 </section>
-
-<section id="t-tx" hidden>
-<div class="card"><h2>Choose investor</h2><select id="who" aria-label="Investor"></select></div>
-<form class="card" id="tx">
-<h2>💳 Record a transaction</h2>
-<label for="type">Type</label><select id="type"><option>Deposit</option><option>Withdrawal</option></select>
-<label for="amount">Amount (GH¢)</label><input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required>
-<label for="note">Note or receipt number</label><input id="note" maxlength="100">
-<button>Save transaction</button>
-</form>
-</section>
+<section id="t-tx" hidden><div class="card"><h2>Choose investor</h2><select id="who" aria-label="Investor"></select></div>
+<form class="card" id="tx"><h2>💳 Record a transaction</h2><label for="type">Type</label><select id="type"><option>Deposit</option><option>Withdrawal</option></select><label for="amount">Amount (GH¢)</label><input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="note">Note or receipt number</label><input id="note" maxlength="100"><button>Save transaction</button></form></section>
 </div>
 
-<div id="bookTab" hidden><div id="book" hidden>
-<div class="card hero"><h2>📖 <span id="holder"></span></h2><div>Current balance</div><div class="total" id="total"></div>
-<button type="button" id="downloadPassbook" class="no-print">Print / Save Passbook as PDF</button></div>
-<div class="card"><h2>Transaction history</h2><table><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th class="no-print">Receipt</th></tr></thead><tbody id="rows"></tbody></table></div>
-</div></div>
-
-<div id="account" hidden>
-<section id="t-account" hidden>
-<details class="card"><summary>🔒 Change my password</summary>
-<form id="change">
-<label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required>
-<label for="nextPw">New password (8 or more)</label><input id="nextPw" type="password" autocomplete="new-password" minlength="8" required>
-<button>Change password</button>
-</form>
-</details>
-<button id="out">Sign out</button>
-</section>
-</div>
+<div id="bookTab" hidden><div id="book" hidden><div class="card hero"><h2>📖 <span id="holder"></span></h2><div>Current balance</div><div class="total" id="total"></div><button type="button" id="downloadPassbook" class="no-print">Print / Save Passbook as PDF</button></div>
+<div class="card"><h2>Transaction history</h2><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div></div></div>
+<div id="account" hidden><section id="t-account" hidden><details class="card"><summary>🔒 Change my password</summary><form id="change"><label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required><label for="nextPw">New password (8 or more)</label><input id="nextPw" type="password" autocomplete="new-password" minlength="8" required><button>Change password</button></form></details><button id="out">Sign out</button></section></div>
 </main>
 <nav id="tabs" hidden>
 <button type="button" data-tab="dashboard" data-for="admin">📊<span>Dashboard</span></button>
@@ -195,350 +119,5 @@ nav button.on{color:#1f2a5c;box-shadow:inset 0 3px #d4a84f}
 <button type="button" data-tab="account" data-for="all">⚙️<span>Account</span></button>
 </nav>
 <footer>We build trust with the trusted people</footer>
-
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,updatePassword,reauthenticateWithCredential,EmailAuthProvider,setPersistence,browserSessionPersistence,inMemoryPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,setDoc,addDoc,query,where,orderBy,onSnapshot,getDocs,serverTimestamp,deleteDoc,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyAKOw3jlJP0XjASue86PKisRqGIwA4sYjE",
- authDomain:"onuado-1779a.firebaseapp.com",
- projectId:"onuado-1779a",
- storageBucket:"onuado-1779a.firebasestorage.app",
- messagingSenderId:"653616886967",
- appId:"1:653616886967:web:8812b49811a3ee2a8e4932"
-};
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app),db=getFirestore(app);
-const second=getAuth(initializeApp(firebaseConfig,"creator"));
-const $=id=>document.getElementById(id);
-const email=id=>id.trim().toLowerCase()+"@onuado.example";
-const money=p=>(p<0?"-":"")+"GH¢ "+(Math.abs(p)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
-let customers={},balance=null,stop=null,stopNews=null,isAdmin=false,reportTransactions=[];
-
-function say(message){$("msg").textContent=message;$("msg").hidden=!message;}
-function fail(e){console.error(e);say("Something went wrong: "+(e.code||e.message));}
-async function busy(form,work){const b=form.querySelector("button");b.disabled=true;say("");try{await work();}catch(e){fail(e);}finally{b.disabled=false;}}
-function open_(name){
- for(const t of ["dashboard","news","people","tx","account"])$("t-"+t).hidden=t!==name;
- $("bookTab").hidden=!(name==="book"||name==="tx");
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
- if(name==="dashboard"&&isAdmin){generateFinancialReport();loadPendingRegistrations().catch(fail);}
- scrollTo(0,0);
-}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{say("");open_(b.dataset.tab);});
-
-function watchNews(){
- if(stopNews)stopNews();
- stopNews=onSnapshot(query(collection(db,"news"),orderBy("createdAt","desc"),limit(30)),snap=>{
-  $("feed").textContent="";
-  const add=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
-  if(snap.empty){const card=add($("feed"),"article","");card.className="card post";add(card,"p","No updates yet.");}
-  snap.forEach(d=>{
-   const n=d.data({serverTimestamps:"estimate"}),card=add($("feed"),"article","");
-   card.className="card post";add(card,"h2",n.title||"Update");
-   if(n.createdAt?.toDate)add(card,"small",n.createdAt.toDate().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}));
-   add(card,"p",n.body||"");
-   if(isAdmin)add(card,"button","Delete").onclick=()=>{if(confirm("Delete this update?"))deleteDoc(doc(db,"news",d.id)).catch(fail);};
-  });
- },fail);
-}
-
-function watch(id){
- if(stop){stop();stop=null;}
- balance=null;$("rows").textContent="";$("total").textContent="";$("book").hidden=!id;
- if(!id)return;
- $("holder").textContent=customers[id].name+" ("+id+")";
- stop=onSnapshot(query(collection(db,"customers",id,"transactions"),orderBy("createdAt")), {includeMetadataChanges:true},snap=>{
-  let sum=0;$("rows").textContent="";
-  snap.forEach(d=>{
-   const t=d.data({serverTimestamps:"estimate"});
-   const value=t.type==="Deposit"?t.amountPesewas:-t.amountPesewas;sum+=value;
-   const date=t.createdAt?.toDate?t.createdAt.toDate():new Date();
-   const tr=$("rows").insertRow();
-   [date.toLocaleDateString("en-GB"),t.type+(t.note?": "+t.note:""),money(value)].forEach(c=>tr.insertCell().textContent=c);
-   tr.cells[2].className=value<0?"out":"in";
-   const action=tr.insertCell();action.className="no-print";
-   const receipt=document.createElement("button");
-   receipt.type="button";receipt.textContent="Receipt";receipt.style.cssText="width:auto;margin:0;padding:6px 8px;font-size:11px";
-   receipt.onclick=()=>printReceipt({receiptId:d.id,investor:customers[id].name,userId:id,type:t.type,amountPesewas:t.amountPesewas,note:t.note||"",date,balanceAfter:sum});
-   action.append(receipt);
-  });
-  balance=snap.metadata.fromCache?null:sum;$("total").textContent=money(sum);
- },fail);
-}
-
-async function loadCustomers(selected){
- const snap=await getDocs(collection(db,"customers"));
- customers={};$("who").textContent="";
- snap.forEach(d=>{customers[d.id]=d.data();$("who").add(new Option(d.data().name+" ("+d.id+")",d.id));});
- if(selected)$("who").value=selected;
- $("count").textContent=Object.keys(customers).length;
- watch($("who").value);
-}
-
-async function generateFinancialReport(){
- if(!isAdmin)return;
- const balances={},all=[];let deposits=0,withdrawals=0;
- $("investorBalances").textContent="";$("reportRows").textContent="";
- for(const [id,customer] of Object.entries(customers)){
-  const snap=await getDocs(query(collection(db,"customers",id,"transactions"),orderBy("createdAt")));
-  let investorBalance=0;
-  snap.forEach(d=>{
-   const t=d.data();if(!t.createdAt?.toDate)return;
-   const amount=Number(t.amountPesewas);
-   if(!Number.isSafeInteger(amount)||amount<=0||!["Deposit","Withdrawal"].includes(t.type))return;
-   const transaction={id,name:customer.name,date:t.createdAt.toDate(),type:t.type,amount,note:t.note||"",receiptId:d.id};
-   all.push(transaction);
-   if(t.type==="Deposit"){deposits+=amount;investorBalance+=amount;}
-   else{withdrawals+=amount;investorBalance-=amount;}
-  });
-  balances[id]=investorBalance;
- }
- reportTransactions=all.sort((a,b)=>b.date-a.date);
- const net=deposits-withdrawals;
- $("dashInvestors").textContent=Object.keys(customers).length;
- $("dashDeposits").textContent=money(deposits);
- $("dashWithdrawals").textContent=money(withdrawals);
- $("dashBalance").textContent=money(net);
- $("dashNet").textContent=money(net);
- for(const [id,value] of Object.entries(balances)){
-  const row=$("investorBalances").insertRow();
-  row.insertCell().textContent=(customers[id].name||"Investor")+" ("+id+")";
-  row.insertCell().textContent=money(value);
- }
- renderReportRows(filteredTransactions());
-}
-function renderReportRows(transactions){
- $("reportRows").textContent="";
- transactions.forEach(t=>{
-  const row=$("reportRows").insertRow();
-  [t.date.toLocaleDateString("en-GB"),t.name,t.type,money(t.type==="Deposit"?t.amount:-t.amount)].forEach(v=>row.insertCell().textContent=v);
-  const action=row.insertCell();action.className="no-print";
-  const receipt=document.createElement("button");
-  receipt.type="button";receipt.textContent="Receipt";receipt.style.cssText="width:auto;margin:0;padding:6px 8px;font-size:11px";
-  receipt.onclick=()=>printReceipt({receiptId:t.receiptId||"Report copy",investor:t.name,userId:t.id,type:t.type,amountPesewas:t.amount,note:t.note,date:t.date});
-  action.append(receipt);
- });
-}
-function filteredTransactions(){
- const start=$("reportStart").value,end=$("reportEnd").value;
- return reportTransactions.filter(t=>{
-  const day=[t.date.getFullYear(),String(t.date.getMonth()+1).padStart(2,"0"),String(t.date.getDate()).padStart(2,"0")].join("-");
-  return(!start||day>=start)&&(!end||day<=end);
- });
-}
-$("generateReport").onclick=()=>{
- if($("reportStart").value&&$("reportEnd").value&&$("reportStart").value>$("reportEnd").value)return say("Start date cannot be after end date.");
- renderReportRows(filteredTransactions());say("Report updated.");
-};
-$("exportCSV").onclick=()=>{
- const data=filteredTransactions();
- const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- const lines=[["Date","Investor","User ID","Type","Amount GH¢","Note"],...data.map(t=>[t.date.toLocaleDateString("en-GB"),t.name,t.id,t.type,(t.amount/100).toFixed(2),t.note])];
- const blob=new Blob(["\uFEFF"+lines.map(r=>r.map(esc).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Onuado_Financial_Report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-$("printReport").onclick=()=>{
- if($("reportStart").value&&$("reportEnd").value&&$("reportStart").value>$("reportEnd").value)return say("Start date cannot be after end date.");
- renderReportRows(filteredTransactions());window.print();
-};
-
-function safeText(value){
- return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-}
-function openPrintDocument(title,body){
- const w=window.open("","_blank");
- if(!w){say("Allow pop-ups for this site to print or save PDFs.");return;}
- w.document.open();
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeText(title)}</title>
- <style>
- body{font-family:Arial,sans-serif;color:#17213d;margin:32px;line-height:1.5}
- header{border-bottom:3px solid #d4a84f;padding-bottom:14px;margin-bottom:22px}
- h1{font-size:21px;margin:0}h2{font-size:17px;margin:22px 0 8px}
- .muted{color:#68718b;font-size:12px}.panel{border:1px solid #d9deea;border-radius:10px;padding:16px;margin:14px 0}
- .amount{font-size:27px;font-weight:800;margin:6px 0}
- table{width:100%;border-collapse:collapse;margin-top:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #e5e8ef}
- th{font-size:11px;text-transform:uppercase;color:#59627d}.right{text-align:right}
- footer{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;font-size:11px;color:#68718b}
- @media print{body{margin:18mm}.no-print{display:none}}
- </style></head><body>${body}<footer>Onuado Business Centre · Sefwi Bokabo<br>We build trust with the trusted people</footer>
- <script>window.addEventListener("load",()=>setTimeout(()=>window.print(),250));<\/script>
- </body></html>`);
- w.document.close();
-}
-function printReceipt(t){
- const date=t.date instanceof Date?t.date:new Date(t.date);
- const amount=Number(t.amountPesewas)/100;
- const type=safeText(t.type);
- const body=`<header><h1>Onuado Business Centre</h1><div class="muted">Sefwi Bokabo · Transaction receipt</div></header>
- <h2>Transaction Receipt</h2>
- <div class="panel"><div class="muted">Receipt reference</div><strong>${safeText(t.receiptId)}</strong>
- <div class="muted" style="margin-top:12px">Transaction date</div><strong>${safeText(date.toLocaleString("en-GB"))}</strong>
- <div class="muted" style="margin-top:12px">Investor</div><strong>${safeText(t.investor)} (${safeText(t.userId)})</strong>
- <div class="muted" style="margin-top:12px">Transaction type</div><strong>${type}</strong>
- <div class="muted" style="margin-top:12px">Amount</div><div class="amount">${safeText(money(t.amountPesewas))}</div>
- <div class="muted">Note / receipt details</div><strong>${safeText(t.note||"—")}</strong></div>
- <p class="muted">This receipt is generated from the digital passbook transaction record. Keep it for your records.</p>
- <p style="margin-top:38px">____________________________<br>Authorised signature</p>`;
- openPrintDocument("Onuado Transaction Receipt",body);
-}
-$("downloadPassbook").onclick=()=>{
- const investorId=Object.keys(customers).find(id=>customers[id].name+" ("+id+")"===$("holder").textContent);
- if(!investorId){say("Passbook details are not ready yet.");return;}
- const transactions=[...$("rows").querySelectorAll("tr")].map(row=>Array.from(row.cells).slice(0,3).map(cell=>cell.textContent));
- const body=`<header><h1>Onuado Business Centre</h1><div class="muted">Sefwi Bokabo · Investor Digital Passbook</div></header>
- <h2>Investor Passbook</h2><div class="panel"><div class="muted">Account holder</div><strong>${safeText(customers[investorId].name)} (${safeText(investorId)})</strong>
- <div class="muted" style="margin-top:12px">Current balance</div><div class="amount">${safeText($("total").textContent||money(0))}</div>
- <div class="muted">Generated: ${safeText(new Date().toLocaleString("en-GB"))}</div></div>
- <h2>Transaction history</h2><table><thead><tr><th>Date</th><th>Details</th><th class="right">Amount</th></tr></thead><tbody>
- ${transactions.map(r=>`<tr><td>${safeText(r[0])}</td><td>${safeText(r[1])}</td><td class="right">${safeText(r[2])}</td></tr>`).join("")}
- </tbody></table>`;
- openPrintDocument("Onuado Investor Passbook",body);
-};
-
-$("showRegister").onclick=()=>{
- $("login").hidden=true;
- $("registrationCard").hidden=true;
- $("register").hidden=false;
- say("");
-};
-$("cancelRegister").onclick=()=>{
- $("register").hidden=true;
- $("login").hidden=false;
- $("registrationCard").hidden=false;
- say("");
-};
-
-$("register").onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{
- const name=$("regName").value.trim();
- const id=$("regId").value.trim().toLowerCase();
- const phone=$("regPhone").value.trim();
- const contactEmail=$("regEmail").value.trim().toLowerCase();
- const dateOfBirth=$("regDob").value;
- const location=$("regLocation").value.trim();
- const password=$("regPw").value;
- if(!/^[a-z0-9]{3,20}$/.test(id))return say("User ID must contain 3 to 20 letters or numbers, with no spaces.");
- if(password!==$("regPw2").value)return say("The passwords do not match.");
- const existing=await getDoc(doc(db,"registrationUserIds",id));
- if(existing.exists())return say("That User ID is already registered. Please choose another.");
- const credential=await createUserWithEmailAndPassword(auth,email(id),password);
- await setDoc(doc(db,"registrationUserIds",id),{uid:credential.user.uid});
- await setDoc(doc(db,"registrationRequests",credential.user.uid),{
-  name,userId:id,phone,email:contactEmail,dateOfBirth,location,authUid:credential.user.uid,
-  status:"pending",createdAt:serverTimestamp()
- });
- e.target.reset();
- $("register").hidden=true;
- $("login").hidden=false;
- $("registrationCard").hidden=true;
- say("Registration submitted. Your account is awaiting office approval. Please sign in after approval.");
- await signOut(auth);
-});};
-
-async function loadPendingRegistrations(){
- if(!isAdmin)return;
- const host=$("pendingRegistrations");
- host.textContent="Loading registrations…";
- const snap=await getDocs(query(collection(db,"registrationRequests"),where("status","==","pending")));
- host.textContent="";
- if(snap.empty){host.textContent="No pending registrations.";return;}
- snap.forEach(d=>{
-  const r=d.data(),card=document.createElement("div");
-  card.style.cssText="border-top:1px solid #e8ebf4;padding:12px 0";
-  const info=document.createElement("div");
-  info.textContent=(r.name||"Unnamed")+" · ID: "+(r.userId||"—")+" · Phone: "+(r.phone||"—")+" · Email: "+(r.email||"—")+" · DOB: "+(r.dateOfBirth||"—")+" · Location: "+(r.location||"—");
-  card.append(info);
-  const approve=document.createElement("button");
-  approve.type="button";approve.textContent="Approve investor";approve.style.marginTop="8px";
-  approve.onclick=async()=>{
-   if(!confirm("Approve "+(r.name||r.userId)+" and activate their passbook?"))return;
-   approve.disabled=true;
-   try{
-    const id=String(r.userId||"").toLowerCase();
-    if(!/^[a-z0-9]{3,20}$/.test(id))throw new Error("Invalid requested User ID.");
-    const customerRef=doc(db,"customers",id);
-    const existing=await getDoc(customerRef);
-    if(existing.exists()&&existing.data().authUid!==r.authUid)throw new Error("This User ID is already in use. Resolve the duplicate before approving.");
-    await setDoc(customerRef,{name:r.name,authUid:r.authUid,phone:r.phone||"",email:r.email||"",dateOfBirth:r.dateOfBirth||"",location:r.location||""});
-    await setDoc(doc(db,"members",r.authUid),{id});
-    await setDoc(doc(db,"registrationRequests",d.id),{status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid},{merge:true});
-    await loadCustomers(id);
-    await loadPendingRegistrations();
-    say("Investor "+r.name+" approved.");
-   }catch(err){approve.disabled=false;fail(err);}
-  };
-  card.append(approve);host.append(card);
- });
-}
-
-onAuthStateChanged(auth,async user=>{
- if(stop){stop();stop=null;}if(stopNews){stopNews();stopNews=null;}
- $("tabs").hidden=true;$("feed").textContent="";$("post").hidden=true;open_("");
- $("login").hidden=!!user;$("registrationCard").hidden=!!user;$("register").hidden=true;$("account").hidden=!user;$("admin").hidden=!user;
- $("book").hidden=true;$("rows").textContent="";$("who").textContent="";$("total").textContent="";$("holder").textContent="";
- customers={};isAdmin=false;reportTransactions=[];
- if(!user)return;
- try{
-  isAdmin=(await getDoc(doc(db,"admins",user.uid))).exists();
-  const menu=()=>{
-   document.querySelectorAll("nav button").forEach(b=>b.hidden=b.dataset.for!=="all"&&b.dataset.for!==(isAdmin?"admin":"investor"));
-   $("tabs").hidden=false;$("post").hidden=!isAdmin;
-   open_(isAdmin?"dashboard":"news");watchNews();
-  };
-  if(isAdmin){await loadCustomers();menu();}
-  else{
-   const mine=await getDocs(query(collection(db,"customers"),where("authUid","==",user.uid)));
-   if(mine.empty)return say("No passbook is linked to this login. Contact the office.");
-   customers[mine.docs[0].id]=mine.docs[0].data();watch(mine.docs[0].id);menu();
-  }
- }catch(e){fail(e);}
-});
-
-$("login").onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{
- await setPersistence(auth,browserSessionPersistence);
- await signInWithEmailAndPassword(auth,email($("uid").value),$("pw").value);
- e.target.reset();
-});};
-$("add").onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{
- const id=$("newId").value.trim().toLowerCase(),name=$("newName").value.trim();
- const phone=$("newPhone").value.trim(),contactEmail=$("newEmail").value.trim().toLowerCase();
- const dateOfBirth=$("newDob").value,location=$("newLocation").value.trim();
- if(!/^[a-z0-9]{3,20}$/.test(id))return say("User ID must be 3 to 20 letters or numbers, no spaces.");
- await setPersistence(second,inMemoryPersistence);
- const made=await createUserWithEmailAndPassword(second,email(id),$("newPw").value);
- await signOut(second);
- const ref=doc(db,"customers",id),old=await getDoc(ref);
- await setDoc(ref,{name:old.exists()?old.data().name:name,authUid:made.user.uid,phone,email:contactEmail,dateOfBirth,location});
- await setDoc(doc(db,"members",made.user.uid),{id});
- e.target.reset();await loadCustomers(id);say("Login ready for "+id+". Give the password to the investor privately.");
-});};
-$("post").onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{
- const title=$("title").value.trim(),body=$("text").value.trim();
- if(!title||!body)return say("Enter a title and a message.");
- await addDoc(collection(db,"news"),{title,body,createdAt:serverTimestamp(),by:auth.currentUser.uid});
- e.target.reset();say("Published.");
-});};
-$("who").onchange=()=>watch($("who").value);
-$("tx").onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{
- const id=$("who").value,type=$("type").value,p=Math.round(Number($("amount").value)*100);
- if(!id)return say("Create or choose an investor first.");
- if(!Number.isSafeInteger(p)||p<=0)return say("Enter a valid amount above zero.");
- if(balance===null)return say("Still loading the balance. Check your internet and try again.");
- if(type==="Withdrawal"&&p>balance)return say("That is more than the balance.");
- if(!confirm(type+" of "+money(p)+" for "+customers[id].name+"?"))return;
- await addDoc(collection(db,"customers",id,"transactions"),{type,amountPesewas:p,note:$("note").value.trim(),createdAt:serverTimestamp(),by:auth.currentUser.uid});
- e.target.reset();say("Saved.");await generateFinancialReport();
-});};
-$("change").onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{
- const u=auth.currentUser;
- await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,$("oldPw").value));
- await updatePassword(u,$("nextPw").value);
- e.target.reset();say("Password changed.");
-});};
-$("out").onclick=()=>{say("");signOut(auth);};
-</script>
-</body>
-</html>
+<script type="module" src="./firebase.js"></script>
+</body></html>
