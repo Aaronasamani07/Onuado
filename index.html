@@ -5,71 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Onuado Passbook</title>
 <style>
-  body{margin:0;font-family:system-ui,sans-serif;background:#f3f5f4;color:#17211d}
-  header{background:#1f2a5c;color:#fff;padding:18px 16px}
-  h1{margin:0;font-size:20px} h2{margin:0 0 6px;font-size:16px}
-  main{max-width:560px;margin:auto;padding:16px}
-  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px}
-  input,select{box-sizing:border-box;width:100%;padding:11px;font-size:16px;margin-top:8px}
-  button{padding:11px 16px;font-size:15px;margin-top:10px;background:#1f2a5c;color:#fff;border:0;border-radius:8px}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#17213d;line-height:1.45;
+    background:radial-gradient(circle at 90% 0,rgba(212,168,79,.28),transparent 40%),linear-gradient(165deg,#0d1638,#1f2a5c 55%,#31447f) fixed}
+  header{display:flex;gap:12px;align-items:center;justify-content:center;color:#fff;padding:22px 16px 8px}
+  .logo{width:48px;height:48px;border-radius:14px;background:#d4a84f;color:#0d1638;display:grid;place-items:center}
+  .logo .i{width:28px;height:28px}
+  h1{margin:0;font-size:19px} header small{color:#cbd3ee}
+  h2{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:16px}
+  main{max-width:520px;margin:auto;padding:14px}
+  .card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  label{display:block;font-size:13px;color:#59627d;margin-top:10px}
+  input,select{width:100%;padding:12px;font-size:16px;margin-top:4px;border:1px solid #cfd5e6;border-radius:10px;background:#f8f9fd;color:inherit}
+  input:focus,select:focus{outline:2px solid #d4a84f;border-color:transparent}
+  input[type=checkbox]{width:auto;margin:0 6px 0 0}
+  button{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;padding:13px;margin-top:14px;font-size:16px;font-weight:600;background:#1f2a5c;color:#fff;border:0;border-radius:10px}
   button:disabled{opacity:.5}
-  .total{font-size:32px;font-weight:700}
+  #out{background:transparent;border:1px solid #ffffff80;margin:0 0 14px}
+  summary{cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+  .hero{background:linear-gradient(135deg,#d4a84f,#f0d693);color:#14193a}
+  .total{font-size:36px;font-weight:800}
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #e3e8e5;vertical-align:top}
-  td:last-child,th:last-child{text-align:right}
-  #msg{position:sticky;top:0;background:#ffe8a3;color:#4a3800;padding:10px 16px}
+  th{color:#59627d;font-size:12px;text-transform:uppercase}
+  th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #e8ebf4;vertical-align:top}
+  td:last-child,th:last-child{text-align:right;white-space:nowrap}
+  td.in{color:#137a47;font-weight:600} td.out{color:#b3362c;font-weight:600}
+  footer{text-align:center;color:#cbd3ee;font-size:13px;padding:8px 16px 24px}
+  #msg{position:sticky;top:0;z-index:1;background:#ffe8a3;color:#4a3800;padding:11px 16px;text-align:center}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>Onuado Business Centre</h1><div>Sefwi Bokabo · Passbook</div></header>
+<header><div class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg></div><div><h1>Onuado Business Centre</h1><small>Sefwi Bokabo · Digital Passbook</small></div></header>
 <div id="msg" role="status" hidden></div>
 <main>
   <form class="card" id="login">
-    <h2>Sign in</h2>
-    <input id="uid" placeholder="User ID" autocomplete="username" autocapitalize="none" required>
-    <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
-    <button>Sign in</button>
+    <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sign in to your passbook</h2>
+    <label for="uid">User ID</label>
+    <input id="uid" autocomplete="username" autocapitalize="none" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <label><input type="checkbox" onchange="document.getElementById('pw').type=this.checked?'text':'password'">Show password</label>
+    <button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sign in</button>
   </form>
 
   <div id="admin" hidden>
     <form class="card" id="add">
-      <h2>Create investor login</h2>
-      <input id="newName" placeholder="Full name" required>
-      <input id="newId" placeholder="User ID, e.g. ob001" autocapitalize="none" required>
-      <input id="newPw" placeholder="Password (8 or more characters)" autocomplete="off" minlength="8" required>
-      <button>Create</button>
+      <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Create investor login</h2>
+      <label for="newName">Full name</label><input id="newName" required>
+      <label for="newId">User ID</label><input id="newId" placeholder="e.g. ob001" autocapitalize="none" required>
+      <label for="newPw">Password (8 or more characters)</label><input id="newPw" autocomplete="off" minlength="8" required>
+      <button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Create</button>
     </form>
-    <div class="card">
-      <h2>Choose investor</h2>
-      <select id="who"></select>
-    </div>
+    <div class="card"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 14c3 0 5 2 5 5"/></svg>Choose investor</h2><select id="who" aria-label="Investor"></select></div>
     <form class="card" id="tx">
-      <h2>Record a transaction</h2>
-      <select id="type"><option>Deposit</option><option>Withdrawal</option></select>
-      <input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount (GH¢)" required>
-      <input id="note" placeholder="Note or receipt number" maxlength="100">
-      <button>Save</button>
+      <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Record a transaction</h2>
+      <label for="type">Type</label><select id="type"><option>Deposit</option><option>Withdrawal</option></select>
+      <label for="amount">Amount (GH¢)</label><input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required>
+      <label for="note">Note or receipt number</label><input id="note" maxlength="100">
+      <button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Save</button>
     </form>
   </div>
 
   <div id="book" hidden>
-    <div class="card"><div id="holder"></div><div>Balance</div><div class="total" id="total"></div></div>
-    <div class="card">
+    <div class="card hero"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12"/><path d="M16 14h2"/></svg><span id="holder"></span></h2><div>Current balance</div><div class="total" id="total"></div></div>
+    <div class="card"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Transaction history</h2>
       <table><thead><tr><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
     </div>
   </div>
 
   <div id="account" hidden>
-    <form class="card" id="change">
-      <h2>Change my password</h2>
-      <input id="oldPw" type="password" placeholder="Current password" autocomplete="current-password" required>
-      <input id="nextPw" type="password" placeholder="New password (8 or more)" autocomplete="new-password" minlength="8" required>
-      <button>Change</button>
-    </form>
-    <button id="out">Sign out</button>
+    <details class="card"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Change my password</summary>
+      <form id="change">
+        <label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required>
+        <label for="nextPw">New password (8 or more)</label><input id="nextPw" type="password" autocomplete="new-password" minlength="8" required>
+        <button>Change password</button>
+      </form>
+    </details>
+    <button id="out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Sign out</button>
   </div>
 </main>
+<footer>We build trust with the trusted people</footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -119,6 +136,7 @@ function watch(id){
       const tr = $("rows").insertRow();
       [t.createdAt.toDate().toLocaleDateString("en-GB"), t.type + (t.note ? ": " + t.note : ""), money(value)]
         .forEach(c => tr.insertCell().textContent = c);
+      tr.cells[2].className = value < 0 ? "out" : "in";
     });
     balance = snap.metadata.fromCache ? null : sum;
     $("total").textContent = money(sum);
