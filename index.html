@@ -88,44 +88,23 @@ footer{color:#587665}
 .account-footnote{font-size:11px;color:#7b8b80;text-align:center;padding:14px 6px}
 @media(max-width:520px){.account-banner{min-height:190px;padding:17px}.account-banner h2{font-size:20px}.account-summary{padding:12px}}
 
-
-/* Admin dashboard enhancements */
-.dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.dashboard-action{margin:0;min-height:72px;flex-direction:column;gap:5px;padding:10px 5px;background:#eaf6ee;color:#075b36;border:1px solid #cfe8d8;font-size:12px}
-.dashboard-action span:first-child{font-size:21px}
-.dashboard-chart{display:grid;gap:13px;margin-top:12px}
-.month-row{display:grid;grid-template-columns:42px 1fr;gap:9px;align-items:center}
-.month-label{font-size:11px;color:#62766a}
-.month-bars{display:grid;gap:4px}
-.month-bar-line{display:flex;align-items:center;gap:7px;min-width:0}
-.month-bar{height:9px;border-radius:99px;min-width:2px;max-width:100%;width:0}
-.month-bar.deposit{background:#0b9654}
-.month-bar.withdrawal{background:#e1a92e}
-.month-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#63766a;margin-top:10px}
-.month-legend span{display:flex;align-items:center;gap:5px}
-.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.recent-list{display:grid;gap:0}
-.recent-item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #edf3ef}
-.recent-item:last-child{border-bottom:0}
-.recent-main{min-width:0}
-.recent-main strong{display:block;font-size:13px;overflow-wrap:anywhere}
-.recent-main small{color:#718477;font-size:11px}
-.recent-amount{font-size:13px;font-weight:750;white-space:nowrap}
-.recent-amount.deposit{color:#087a43}.recent-amount.withdrawal{color:#b52b37}
-@media(max-width:380px){.dashboard-actions{grid-template-columns:1fr 1fr}.month-row{grid-template-columns:35px 1fr}}
-
+#sms{position:fixed;left:10px;right:10px;bottom:84px;max-width:520px;margin:0 auto;z-index:6;border:2px solid #f6c445}
+.smsbtn{display:block;text-align:center;background:#087a43;color:#fff;border-radius:10px;padding:12px;font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
 <header><div class="logo">O</div><div><h1>Onuado Business Centre</h1><small>Sefwi Bokabo · Digital Passbook</small></div></header>
 <div id="msg" role="status" hidden></div>
 <main>
+<div class="card" id="sms" hidden><h2>📩 Tell the investor</h2><p id="smsText"></p>
+<a id="smsLink" class="smsbtn">Send SMS</a><button type="button" class="secondary" id="smsClose">Close</button></div>
 <form class="card" id="login">
 <h2>🔒 Sign in to your passbook</h2>
 <label for="uid">User ID</label><input id="uid" autocomplete="username" autocapitalize="none" required>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
 <label><input type="checkbox" id="showPw">Show password</label>
 <button>Sign in</button>
+<p class="muted" style="font-size:12px;margin:10px 0 0">For security, Onuado records the time, device and approximate (internet-based) location of each sign-in.</p>
 </form>
 <div class="card" id="registrationCard"><h2>📝 New investor?</h2><p>Create an investor login. Your passbook becomes available after office approval.</p><button type="button" id="showRegister">Register as an investor</button></div>
 <form class="card" id="register" hidden>
@@ -143,6 +122,7 @@ footer{color:#587665}
 
 <div id="admin" hidden>
 <section id="t-dashboard" hidden>
+<div class="card" id="loginCard" hidden><h2>🛡️ Recent sign-ins</h2><p class="muted">Last 30. Location is estimated from the internet connection and can be wrong.</p><div id="loginList"></div></div>
 <div class="card"><h2>⏳ Pending investor registrations</h2><p class="muted">Review applications and approve new passbooks.</p><div id="pendingRegistrations">No pending registrations loaded.</div></div>
 <div class="card hero"><h2>📊 Financial dashboard</h2><div>Total funds held (recorded net)</div><div class="total" id="dashBalance">GH¢ 0.00</div></div>
 <div class="card"><h2>Business statistics</h2><div class="stat-grid">
@@ -151,13 +131,6 @@ footer{color:#587665}
 <div class="stat"><small>Total withdrawals</small><strong id="dashWithdrawals">GH¢ 0.00</strong></div>
 <div class="stat"><small>Net cash movement</small><strong id="dashNet">GH¢ 0.00</strong></div>
 </div></div>
-<div class="card"><h2>⚡ Quick actions</h2><div class="dashboard-actions">
-<button type="button" class="dashboard-action" id="dashAddInvestor"><span>👤</span><span>Add investor</span></button>
-<button type="button" class="dashboard-action" id="dashAddTransaction"><span>💳</span><span>Record transaction</span></button>
-<button type="button" class="dashboard-action" id="dashOpenAccountants"><span>🔐</span><span>Accountants</span></button>
-</div></div>
-<div class="card"><h2>📈 Six-month activity</h2><p class="muted">Deposits and withdrawals recorded in each month.</p><div id="monthlyActivity" class="dashboard-chart"><p class="muted">Activity will appear when transactions are available.</p></div><div class="month-legend"><span><i class="legend-dot" style="background:#0b9654"></i>Deposits</span><span><i class="legend-dot" style="background:#e1a92e"></i>Withdrawals</span></div></div>
-<div class="card"><h2>🕒 Recent transactions</h2><div id="recentTransactions" class="recent-list"><p class="muted">Recent transactions will appear here.</p></div></div>
 <div class="card"><h2>Financial reports</h2><label for="reportStart">Start date</label><input type="date" id="reportStart"><label for="reportEnd">End date</label><input type="date" id="reportEnd">
 <div class="actions"><button type="button" id="generateReport">Apply dates</button><button type="button" id="exportCSV">Export CSV</button></div><button type="button" id="printReport">Print / Save PDF</button><p class="muted">Choose Print, then select Save as PDF.</p></div>
 <div class="card"><h2>Investor balances and management</h2><div style="overflow-x:auto"><table><thead><tr><th>Investor</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="investorBalances"></tbody></table></div></div>
@@ -205,20 +178,21 @@ footer{color:#587665}
 <div class="account-menu-item"><div class="menu-icon">👤</div><div class="menu-copy"><strong>Profile information</strong><small id="accountUserIdLabel">Your registered account details</small></div><span class="chevron">›</span></div>
 <div class="account-menu-item" role="button" tabindex="0" id="accountPassbookLink"><div class="menu-icon">📒</div><div class="menu-copy"><strong>Passbook & transactions</strong><small>Review your account activity and records</small></div><span class="chevron">›</span></div>
 <div class="account-menu-item"><div class="menu-icon">🔔</div><div class="menu-copy"><strong>Account updates</strong><small>Important information from Onuado</small></div><span class="chevron">›</span></div></div>
+<div id="staffMenu" hidden><div class="account-section-title">Administration</div><div class="account-menu">
+<div class="account-menu-item" role="button" tabindex="0" id="investorsLink"><div class="menu-icon">👥</div><div class="menu-copy"><strong>Investors</strong><small>Register and manage investor accounts</small></div><span class="chevron">›</span></div>
+<div class="account-menu-item" role="button" tabindex="0" id="staffLink"><div class="menu-icon">🧾</div><div class="menu-copy"><strong>Accountants</strong><small>Create accounts and control access</small></div><span class="chevron">›</span></div></div></div>
 <div class="account-section-title">Security & support</div>
 <div class="account-menu">
 <details class="account-menu-item" style="display:block"><summary style="display:flex;align-items:center;gap:13px;cursor:pointer;list-style:none"><span class="menu-icon">🔐</span><span class="menu-copy"><strong>Change password</strong><small>Keep your account secure</small></span><span class="chevron">›</span></summary>
 <form id="change" style="padding:8px 2px 2px"><label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required><label for="nextPw">New password (8 or more)</label><input id="nextPw" type="password" autocomplete="new-password" minlength="8" required><button>Update password</button></form></details>
-<div class="account-menu-item"><div class="menu-icon">🤝</div><div class="menu-copy"><strong>Help & customer support</strong><small>Contact the Onuado office for assistance</small></div><span class="chevron">›</span></div>
+<a class="account-menu-item" id="supportLink" target="_blank" rel="noopener"><div class="menu-icon">💬</div><div class="menu-copy"><strong>Help & customer support</strong><small>Chat with us on WhatsApp</small></div><span class="chevron">›</span></a>
 <div class="account-menu-item account-danger" id="out" role="button" tabindex="0"><div class="menu-icon">↪</div><div class="menu-copy"><strong>Sign out</strong><small>Securely leave your account</small></div><span class="chevron">›</span></div></div>
 <div class="account-footnote">🇬🇭 Proudly serving our community · Onuado Business Centre</div></section></div>
 </main>
 <nav id="tabs" hidden>
 <button type="button" data-tab="dashboard" data-for="admin">📊<span>Dashboard</span></button>
 <button type="button" data-tab="news" data-for="all">📢<span>News</span></button>
-<button type="button" data-tab="people" data-for="admin">👥<span>Investors</span></button>
 <button type="button" data-tab="tx" data-for="admin,accountant">💳<span>Transactions</span></button>
-<button type="button" data-tab="staff" data-for="admin">🔐<span>Accountants</span></button>
 <button type="button" data-tab="book" data-for="investor">📖<span>Passbook</span></button>
 <button type="button" data-tab="account" data-for="all">⚙️<span>Account</span></button>
 </nav>
@@ -250,7 +224,10 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const secondApp = initializeApp(firebaseConfig, "creator");
 const second = getAuth(secondApp);
+const secondDb = getFirestore(secondApp);
 const $ = id => document.getElementById(id);
+const SUPPORT_WHATSAPP = "233553121613"; // international format, digits only, e.g. 233241234567
+if (SUPPORT_WHATSAPP) $("supportLink").href = "https://wa.me/" + SUPPORT_WHATSAPP + "?text=" + encodeURIComponent("Hello Onuado Business Centre, I need help with my account.");
 const loginEmail = id => id.trim().toLowerCase() + "@onuado.example";
 const money = p => (p < 0 ? "-" : "") + "GH¢ " +
   (Math.abs(p) / 100).toLocaleString("en-GB", {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -292,7 +269,9 @@ function openTab(name) {
   }
   $("bookTab").hidden = !(name === "book" || name === "tx");
   document.querySelectorAll("nav button").forEach(button =>
-    button.classList.toggle("on", button.dataset.tab === name));
+    button.classList.toggle("on", button.dataset.tab === (name === "staff" || name === "people" ? "account" : name)));
+  $("loginCard").hidden = !isAdmin;
+  if (name === "dashboard" && isAdmin) loadLogins().catch(fail);
   if (name === "dashboard" && hasPermission("dashboard")) {
     generateFinancialReport().catch(fail);
     loadPendingRegistrations().catch(fail);
@@ -304,9 +283,6 @@ function openTab(name) {
 document.querySelectorAll("nav button").forEach(button => {
   button.addEventListener("click", () => { say(""); openTab(button.dataset.tab); });
 });
-$("dashAddInvestor").addEventListener("click", () => openTab("people"));
-$("dashAddTransaction").addEventListener("click", () => openTab("tx"));
-$("dashOpenAccountants").addEventListener("click", () => openTab("staff"));
 $("showPw").onchange = () => $("pw").type = $("showPw").checked ? "text" : "password";
 
 function watchNews() {
@@ -363,6 +339,7 @@ function watch(id) {
   $("holder").textContent = (customer?.name || "Investor") + " (" + id + ")";
   stop = onSnapshot(
     query(collection(db,"customers",id,"transactions"),orderBy("createdAt")),
+    {includeMetadataChanges:true},
     snapshot => {
       let sum = 0;
       $("rows").textContent = "";
@@ -416,6 +393,8 @@ async function loadCustomers(selectedId) {
     $("who").add(new Option((item.data().name || "Investor") + " (" + item.id + ")",item.id));
   });
   if (selectedId) $("who").value = selectedId;
+  if (isAdmin) for (const [id,c] of Object.entries(customers))
+    if (c.authUid) await setDoc(doc(db,"members",c.authUid),{id});
   $("count").textContent = Object.keys(customers).length;
   renderPeople();
   watch($("who").value);
@@ -437,7 +416,7 @@ function renderPeople() {
     remove.className = "danger";
     remove.textContent = "Delete investor and passbook";
     remove.onclick = () => deleteInvestor(id);
-    box.append(remove);
+    if (isAdmin) box.append(remove);
     host.append(box);
   }
   if (!Object.keys(customers).length) host.textContent = "No investors found.";
@@ -469,7 +448,6 @@ async function generateFinancialReport() {
     balances[id] = investorBalance;
   }
   reportTransactions = all.sort((a,b) => b.date - a.date);
-  renderDashboardActivity(reportTransactions);
   const net = deposits - withdrawals;
   $("dashInvestors").textContent = Object.keys(customers).length;
   $("dashDeposits").textContent = money(deposits);
@@ -486,90 +464,9 @@ async function generateFinancialReport() {
     button.textContent = "Delete";
     button.style.cssText = "width:auto;margin:0;padding:7px;font-size:11px";
     button.onclick = () => deleteInvestor(id);
-    actions.append(button);
+    if (isAdmin) actions.append(button);
   }
   renderReportRows(filteredTransactions());
-}
-
-
-function renderDashboardActivity(transactions) {
-  const recentHost = $("recentTransactions");
-  const chartHost = $("monthlyActivity");
-  if (!recentHost || !chartHost) return;
-
-  // Latest eight transactions, newest first.
-  recentHost.textContent = "";
-  const recent = transactions.slice(0, 8);
-  if (!recent.length) {
-    const empty = document.createElement("p");
-    empty.className = "muted";
-    empty.textContent = "No transactions have been recorded yet.";
-    recentHost.append(empty);
-  } else {
-    recent.forEach(t => {
-      const item = document.createElement("div");
-      item.className = "recent-item";
-      const main = document.createElement("div");
-      main.className = "recent-main";
-      const name = document.createElement("strong");
-      name.textContent = t.name || "Investor";
-      const detail = document.createElement("small");
-      detail.textContent = `${t.type} · ${t.date.toLocaleDateString("en-GB")}`;
-      main.append(name, detail);
-      const amount = document.createElement("div");
-      amount.className = "recent-amount " + (t.type === "Deposit" ? "deposit" : "withdrawal");
-      amount.textContent = (t.type === "Deposit" ? "+" : "−") + money(t.amount);
-      item.append(main, amount);
-      recentHost.append(item);
-    });
-  }
-
-  // Six calendar months, calculated from the same transaction records as the report.
-  const months = [];
-  const now = new Date();
-  for (let offset = 5; offset >= 0; offset--) {
-    const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
-    months.push({
-      key: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`,
-      label: date.toLocaleDateString("en-GB", {month:"short"}),
-      deposits: 0,
-      withdrawals: 0
-    });
-  }
-  const byKey = new Map(months.map(m => [m.key, m]));
-  transactions.forEach(t => {
-    const key = `${t.date.getFullYear()}-${String(t.date.getMonth()+1).padStart(2,"0")}`;
-    const month = byKey.get(key);
-    if (!month) return;
-    if (t.type === "Deposit") month.deposits += t.amount;
-    else if (t.type === "Withdrawal") month.withdrawals += t.amount;
-  });
-  const maxValue = Math.max(1, ...months.flatMap(m => [m.deposits, m.withdrawals]));
-  chartHost.textContent = "";
-  months.forEach(month => {
-    const row = document.createElement("div");
-    row.className = "month-row";
-    const label = document.createElement("div");
-    label.className = "month-label";
-    label.textContent = month.label;
-    const bars = document.createElement("div");
-    bars.className = "month-bars";
-    [["deposit", month.deposits], ["withdrawal", month.withdrawals]].forEach(([kind, value]) => {
-      const line = document.createElement("div");
-      line.className = "month-bar-line";
-      const bar = document.createElement("div");
-      bar.className = "month-bar " + kind;
-      bar.style.width = `${value ? Math.max(2, value / maxValue * 100) : 0}%`;
-      bar.title = `${kind === "deposit" ? "Deposits" : "Withdrawals"}: ${money(value)}`;
-      const amount = document.createElement("small");
-      amount.className = "muted";
-      amount.textContent = money(value);
-      line.append(bar, amount);
-      bars.append(line);
-    });
-    row.append(label, bars);
-    chartHost.append(row);
-  });
 }
 
 function renderReportRows(transactions) {
@@ -624,7 +521,7 @@ $("generateReport").onclick = () => {
 };
 $("exportCSV").onclick = () => {
   const data = filteredTransactions();
-  const esc = value => '"' + String(value ?? "").replace(/"/g,'""') + '"';
+  const esc = value => '"' + String(value ?? "").replace(/^([=+\-@\t\r])/,"'$1").replace(/"/g,'""') + '"';
   const lines = [["Date","Investor","User ID","Type","Amount GH¢","Note"],
     ...data.map(t => [t.date.toLocaleDateString("en-GB"),t.name,t.id,t.type,
       (t.amount/100).toFixed(2),t.note])];
@@ -642,6 +539,26 @@ $("printReport").onclick = () => {
   renderReportRows(filteredTransactions());
   window.print();
 };
+
+const ghs = p => money(p).replace("GH¢","GHS");
+async function offerSms(id, what) {
+  try {
+    const person = customers[id] || {};
+    const phone = String(person.phone || "").replace(/[^0-9+]/g,"");
+    if (!phone) return say("Saved. This investor has no phone number for an SMS.");
+    let total = 0;
+    (await getDocs(collection(db,"customers",id,"transactions"))).forEach(item => {
+      const t = item.data();
+      total += t.type === "Deposit" ? Number(t.amountPesewas) : -Number(t.amountPesewas);
+    });
+    const text = `Onuado Business Centre: Dear ${person.name}, ${what}. Your balance is ${ghs(total)}.`;
+    $("smsText").textContent = text + " (To " + phone + ")";
+    $("smsLink").href = "sms:" + phone + "?body=" + encodeURIComponent(text);
+    $("sms").hidden = false;
+  } catch (error) { fail(error); }
+}
+$("smsClose").onclick = () => $("sms").hidden = true;
+$("smsLink").onclick = () => setTimeout(() => $("sms").hidden = true, 500);
 
 async function editTransaction(customerId, transactionId, oldData) {
   if (!isAdmin) return;
@@ -661,6 +578,7 @@ async function editTransaction(customerId, transactionId, oldData) {
       editedAt:serverTimestamp(),editedBy:auth.currentUser.uid
     });
     say("Transaction updated. Balance will recalculate automatically.");
+    offerSms(customerId, `a transaction on your account was corrected to a ${type.toLowerCase()} of ${ghs(pesewas)}`);
     await generateFinancialReport();
   } catch (error) { fail(error); }
 }
@@ -671,6 +589,7 @@ async function deleteTransaction(customerId, transactionId) {
   try {
     await deleteDoc(doc(db,"customers",customerId,"transactions",transactionId));
     say("Transaction deleted.");
+    offerSms(customerId, "a transaction was removed from your account");
     await generateFinancialReport();
   } catch (error) { fail(error); }
 }
@@ -706,7 +625,7 @@ async function deleteInvestor(id) {
 
     await loadCustomers();
     await generateFinancialReport();
-    say("Investor passbook and Firestore records deleted. Their Authentication login still exists; remove it using a secure Admin SDK Cloud Function.");
+    say("Investor passbook and Firestore records deleted. Their Authentication login still exists; delete it in Firebase under Authentication, Users.");
   } catch (error) { fail(error); }
 }
 
@@ -785,17 +704,21 @@ $("register").onsubmit = event => {
     const password=$("regPw").value;
     if (!/^[a-z0-9]{3,20}$/.test(id)) return say("User ID must contain 3–20 letters or numbers.");
     if (password !== $("regPw2").value) return say("Passwords do not match.");
-    const reserved=await getDoc(doc(db,"registrationUserIds",id));
-    const customer=await getDoc(doc(db,"customers",id));
-    if (reserved.exists() || customer.exists()) return say("That User ID is already in use.");
-    const credential=await createUserWithEmailAndPassword(auth,loginEmail(id),password);
-    await setDoc(doc(db,"registrationUserIds",id),{uid:credential.user.uid});
-    await setDoc(doc(db,"registrationRequests",credential.user.uid),{
-      name,userId:id,phone,email:contactEmail,dateOfBirth,location,
-      authUid:credential.user.uid,status:"pending",createdAt:serverTimestamp()
-    });
+    await setPersistence(second,inMemoryPersistence);
+    let credential;
+    try { credential=await createUserWithEmailAndPassword(second,loginEmail(id),password); }
+    catch(error) {
+      if(error.code==="auth/email-already-in-use") return say("That User ID is already in use.");
+      throw error;
+    }
+    try {
+      await setDoc(doc(secondDb,"registrationRequests",credential.user.uid),{
+        name,userId:id,phone,email:contactEmail,dateOfBirth,location,
+        authUid:credential.user.uid,status:"pending",createdAt:serverTimestamp()
+      });
+    } catch(error) { await credential.user.delete().catch(console.error); throw error; }
+    finally { await signOut(second); }
     event.target.reset();
-    await signOut(auth);
     $("register").hidden=true; $("login").hidden=false; $("registrationCard").hidden=true;
     say("Registration submitted. Your passbook will be available after office approval.");
   });
@@ -851,7 +774,7 @@ onAuthStateChanged(auth,async user=>{
   $("login").hidden=!!user;$("registrationCard").hidden=!!user;$("register").hidden=true;
   $("account").hidden=!user;$("admin").hidden=!user;$("book").hidden=true;
   $("rows").textContent="";$("who").textContent="";$("total").textContent="";$("holder").textContent="";
-  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];
+  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];$("sms").hidden=true;$("staffMenu").hidden=true;
   for(const tab of ["dashboard","news","people","tx","staff","account"]) $("t-"+tab).hidden=true;
   $("bookTab").hidden=true;
   if(!user) return;
@@ -875,7 +798,7 @@ onAuthStateChanged(auth,async user=>{
       const investorProfile=mine.docs[0].data();
       const investorName=investorProfile.name || "Investor";
       $("accountDisplayName").textContent=investorName;
-      $("accountInitials").textContent=investorName.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
+      $("accountInitials").textContent=investorName.trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
       $("accountRoleLabel").textContent="Investor";
       $("accountEmailLabel").textContent=user.email || investorProfile.email || "";
       $("accountUserIdLabel").textContent="User ID: "+mine.docs[0].id;
@@ -892,11 +815,12 @@ onAuthStateChanged(auth,async user=>{
     }
 
     $("admin").hidden=false;
-    await loadCustomers();
+    if (isAdmin || ["dashboard","reports","investors","transactions","createInvestors"].some(hasPermission))
+      await loadCustomers();
     const currentProfile=isAdmin ? ((await getDoc(doc(db,"admins",user.uid))).data() || {}) : (staffData || {});
     const profileName=currentProfile.name || (isAdmin ? "Administrator" : "Accountant");
     $("accountDisplayName").textContent=profileName;
-    $("accountInitials").textContent=profileName.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
+    $("accountInitials").textContent=profileName.trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
     $("accountRoleLabel").textContent=isAdmin ? "Administrator" : "Accountant";
     $("accountEmailLabel").textContent=user.email || currentProfile.email || "";
     $("accountUserIdLabel").textContent="User ID: "+(currentProfile.userId || "—");
@@ -917,6 +841,8 @@ onAuthStateChanged(auth,async user=>{
     $("tabs").hidden=false;
     $("post").hidden=!(isAdmin || hasPermission("news"));
     $("add").hidden=!(isAdmin || hasPermission("createInvestors"));
+    $("staffMenu").hidden=!(isAdmin || hasPermission("investors") || hasPermission("createInvestors"));
+    $("staffLink").hidden=!isAdmin;
     $("bookTab").hidden=true;
     const firstTab = isAdmin ? "dashboard" :
       (hasPermission("dashboard") || hasPermission("reports") ? "dashboard" :
@@ -936,7 +862,9 @@ $("login").onsubmit=event=>{
   event.preventDefault();
   busy(event.target,async()=>{
     await setPersistence(auth,browserSessionPersistence);
-    await signInWithEmailAndPassword(auth,loginEmail($("uid").value),$("pw").value);
+    const userId=$("uid").value.trim().toLowerCase();
+    const signedIn=await signInWithEmailAndPassword(auth,loginEmail(userId),$("pw").value);
+    recordLogin(signedIn.user,userId);
     event.target.reset();
   });
 };
@@ -992,6 +920,7 @@ $("tx").onsubmit=event=>{
       recordedByName: isAdmin ? "Administrator" : (staffData?.name || "Accountant")
     });
     event.target.reset();say("Transaction saved.");
+    offerSms(id, `a ${type.toLowerCase()} of ${ghs(amount)} has been recorded on your account`);
     await generateFinancialReport();
   });
 };
@@ -1000,6 +929,51 @@ const DEFAULT_ACCOUNTANT_PERMISSIONS = {
   dashboard:true, news:true, investors:true, createInvestors:true, transactions:true,
   reports:true, deposit:true, withdraw:true
 };
+
+async function deviceName() {
+  const ua = navigator.userAgent;
+  const browser = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Edg/.test(ua) ? "Edge" : /OPR|Opera/.test(ua) ? "Opera" :
+    /Firefox/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Browser";
+  let phone = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows computer" : /Mac/.test(ua) ? "Mac" : "Device";
+  try {
+    const info = await navigator.userAgentData.getHighEntropyValues(["model","platformVersion"]);
+    if (info.model) phone = info.model + " (Android " + parseInt(info.platformVersion) + ")";
+  } catch (error) {}
+  return (phone + " · " + browser).slice(0,100);
+}
+async function approximateLocation() {
+  try {
+    const stopper = new AbortController();
+    setTimeout(() => stopper.abort(), 5000);
+    const place = await (await fetch("https://ipapi.co/json/", {signal:stopper.signal})).json();
+    return [place.city, place.region, place.country_name].filter(Boolean).join(", ").slice(0,100) || "Unknown";
+  } catch (error) { return "Unknown"; }
+}
+async function recordLogin(user, userId) {
+  try {
+    const [device, location] = await Promise.all([deviceName(), approximateLocation()]);
+    if (auth.currentUser?.uid !== user.uid) return;
+    await addDoc(collection(db,"logins"), {uid:user.uid, userId, device, location, createdAt:serverTimestamp()});
+  } catch (error) { console.error(error); }
+}
+async function loadLogins() {
+  if (!isAdmin) return;
+  const host = $("loginList");
+  host.textContent = "Loading…";
+  const snapshot = await getDocs(query(collection(db,"logins"), orderBy("createdAt","desc"), limit(30)));
+  host.textContent = "";
+  if (snapshot.empty) { host.textContent = "No sign-ins recorded yet."; return; }
+  snapshot.forEach(item => {
+    const entry = item.data();
+    const box = document.createElement("div");
+    box.className = "person";
+    box.style.whiteSpace = "pre-line";
+    const name = customers[entry.userId]?.name;
+    const when = entry.createdAt?.toDate ? entry.createdAt.toDate().toLocaleString("en-GB") : "";
+    box.textContent = `${name ? name + " · " : ""}${entry.userId}\n${when}\n📱 ${entry.device}\n📍 ${entry.location}`;
+    host.append(box);
+  });
+}
 
 async function loadStaffAccounts() {
   if (!isAdmin) return;
@@ -1087,7 +1061,9 @@ $("change").onsubmit=event=>{
     event.target.reset();say("Password changed.");
   });
 };
-$("accountPassbookLink").onclick=()=>{if(isAdmin||isAccountant)openTab("tx");else openTab("book");};
+$("staffLink").onclick=()=>{if(isAdmin){say("");openTab("staff");}};
+$("investorsLink").onclick=()=>{say("");openTab("people");};
+$("accountPassbookLink").onclick=()=>{if(isAdmin||hasPermission("transactions"))openTab("tx");else if(isAccountant)say("Your account is not permitted to view transactions.");else openTab("book");};
 $("accountPassbookLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("accountPassbookLink").click();}};
 $("out").onclick=()=>{say("");signOut(auth);};
 $("out").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("out").click();}};
