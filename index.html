@@ -176,20 +176,21 @@ footer{color:#587665}
 <div class="account-menu-item"><div class="menu-icon">👤</div><div class="menu-copy"><strong>Profile information</strong><small id="accountUserIdLabel">Your registered account details</small></div><span class="chevron">›</span></div>
 <div class="account-menu-item" role="button" tabindex="0" id="accountPassbookLink"><div class="menu-icon">📒</div><div class="menu-copy"><strong>Passbook & transactions</strong><small>Review your account activity and records</small></div><span class="chevron">›</span></div>
 <div class="account-menu-item"><div class="menu-icon">🔔</div><div class="menu-copy"><strong>Account updates</strong><small>Important information from Onuado</small></div><span class="chevron">›</span></div></div>
+<div id="staffMenu" hidden><div class="account-section-title">Administration</div><div class="account-menu">
+<div class="account-menu-item" role="button" tabindex="0" id="investorsLink"><div class="menu-icon">👥</div><div class="menu-copy"><strong>Investors</strong><small>Register and manage investor accounts</small></div><span class="chevron">›</span></div>
+<div class="account-menu-item" role="button" tabindex="0" id="staffLink"><div class="menu-icon">🧾</div><div class="menu-copy"><strong>Accountants</strong><small>Create accounts and control access</small></div><span class="chevron">›</span></div></div></div>
 <div class="account-section-title">Security & support</div>
 <div class="account-menu">
 <details class="account-menu-item" style="display:block"><summary style="display:flex;align-items:center;gap:13px;cursor:pointer;list-style:none"><span class="menu-icon">🔐</span><span class="menu-copy"><strong>Change password</strong><small>Keep your account secure</small></span><span class="chevron">›</span></summary>
 <form id="change" style="padding:8px 2px 2px"><label for="oldPw">Current password</label><input id="oldPw" type="password" autocomplete="current-password" required><label for="nextPw">New password (8 or more)</label><input id="nextPw" type="password" autocomplete="new-password" minlength="8" required><button>Update password</button></form></details>
-<div class="account-menu-item"><div class="menu-icon">🤝</div><div class="menu-copy"><strong>Help & customer support</strong><small>Contact the Onuado office for assistance</small></div><span class="chevron">›</span></div>
+<a class="account-menu-item" id="supportLink" target="_blank" rel="noopener"><div class="menu-icon">💬</div><div class="menu-copy"><strong>Help & customer support</strong><small>Chat with us on WhatsApp</small></div><span class="chevron">›</span></a>
 <div class="account-menu-item account-danger" id="out" role="button" tabindex="0"><div class="menu-icon">↪</div><div class="menu-copy"><strong>Sign out</strong><small>Securely leave your account</small></div><span class="chevron">›</span></div></div>
 <div class="account-footnote">🇬🇭 Proudly serving our community · Onuado Business Centre</div></section></div>
 </main>
 <nav id="tabs" hidden>
 <button type="button" data-tab="dashboard" data-for="admin">📊<span>Dashboard</span></button>
 <button type="button" data-tab="news" data-for="all">📢<span>News</span></button>
-<button type="button" data-tab="people" data-for="admin">👥<span>Investors</span></button>
 <button type="button" data-tab="tx" data-for="admin,accountant">💳<span>Transactions</span></button>
-<button type="button" data-tab="staff" data-for="admin">🔐<span>Accountants</span></button>
 <button type="button" data-tab="book" data-for="investor">📖<span>Passbook</span></button>
 <button type="button" data-tab="account" data-for="all">⚙️<span>Account</span></button>
 </nav>
@@ -223,6 +224,8 @@ const secondApp = initializeApp(firebaseConfig, "creator");
 const second = getAuth(secondApp);
 const secondDb = getFirestore(secondApp);
 const $ = id => document.getElementById(id);
+const SUPPORT_WHATSAPP = "233553121613"; // international format, digits only, e.g. 233241234567
+if (SUPPORT_WHATSAPP) $("supportLink").href = "https://wa.me/" + SUPPORT_WHATSAPP + "?text=" + encodeURIComponent("Hello Onuado Business Centre, I need help with my account.");
 const loginEmail = id => id.trim().toLowerCase() + "@onuado.example";
 const money = p => (p < 0 ? "-" : "") + "GH¢ " +
   (Math.abs(p) / 100).toLocaleString("en-GB", {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -264,7 +267,7 @@ function openTab(name) {
   }
   $("bookTab").hidden = !(name === "book" || name === "tx");
   document.querySelectorAll("nav button").forEach(button =>
-    button.classList.toggle("on", button.dataset.tab === name));
+    button.classList.toggle("on", button.dataset.tab === (name === "staff" || name === "people" ? "account" : name)));
   if (name === "dashboard" && hasPermission("dashboard")) {
     generateFinancialReport().catch(fail);
     loadPendingRegistrations().catch(fail);
@@ -767,7 +770,7 @@ onAuthStateChanged(auth,async user=>{
   $("login").hidden=!!user;$("registrationCard").hidden=!!user;$("register").hidden=true;
   $("account").hidden=!user;$("admin").hidden=!user;$("book").hidden=true;
   $("rows").textContent="";$("who").textContent="";$("total").textContent="";$("holder").textContent="";
-  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];$("sms").hidden=true;
+  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];$("sms").hidden=true;$("staffMenu").hidden=true;
   for(const tab of ["dashboard","news","people","tx","staff","account"]) $("t-"+tab).hidden=true;
   $("bookTab").hidden=true;
   if(!user) return;
@@ -834,6 +837,8 @@ onAuthStateChanged(auth,async user=>{
     $("tabs").hidden=false;
     $("post").hidden=!(isAdmin || hasPermission("news"));
     $("add").hidden=!(isAdmin || hasPermission("createInvestors"));
+    $("staffMenu").hidden=!(isAdmin || hasPermission("investors") || hasPermission("createInvestors"));
+    $("staffLink").hidden=!isAdmin;
     $("bookTab").hidden=true;
     const firstTab = isAdmin ? "dashboard" :
       (hasPermission("dashboard") || hasPermission("reports") ? "dashboard" :
@@ -1005,6 +1010,8 @@ $("change").onsubmit=event=>{
     event.target.reset();say("Password changed.");
   });
 };
+$("staffLink").onclick=()=>{if(isAdmin){say("");openTab("staff");}};
+$("investorsLink").onclick=()=>{say("");openTab("people");};
 $("accountPassbookLink").onclick=()=>{if(isAdmin||hasPermission("transactions"))openTab("tx");else if(isAccountant)say("Your account is not permitted to view transactions.");else openTab("book");};
 $("accountPassbookLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("accountPassbookLink").click();}};
 $("out").onclick=()=>{say("");signOut(auth);};
