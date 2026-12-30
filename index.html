@@ -104,6 +104,7 @@ footer{color:#587665}
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
 <label><input type="checkbox" id="showPw">Show password</label>
 <button>Sign in</button>
+<p class="muted" style="font-size:12px;margin:10px 0 0">For security, Onuado records the time, device and approximate (internet-based) location of each sign-in.</p>
 </form>
 <div class="card" id="registrationCard"><h2>📝 New investor?</h2><p>Create an investor login. Your passbook becomes available after office approval.</p><button type="button" id="showRegister">Register as an investor</button></div>
 <form class="card" id="register" hidden>
@@ -121,6 +122,7 @@ footer{color:#587665}
 
 <div id="admin" hidden>
 <section id="t-dashboard" hidden>
+<div class="card" id="loginCard" hidden><h2>🛡️ Recent sign-ins</h2><p class="muted">Last 30. Location is estimated from the internet connection and can be wrong.</p><div id="loginList"></div></div>
 <div class="card"><h2>⏳ Pending investor registrations</h2><p class="muted">Review applications and approve new passbooks.</p><div id="pendingRegistrations">No pending registrations loaded.</div></div>
 <div class="card hero"><h2>📊 Financial dashboard</h2><div>Total funds held (recorded net)</div><div class="total" id="dashBalance">GH¢ 0.00</div></div>
 <div class="card"><h2>Business statistics</h2><div class="stat-grid">
@@ -268,6 +270,8 @@ function openTab(name) {
   $("bookTab").hidden = !(name === "book" || name === "tx");
   document.querySelectorAll("nav button").forEach(button =>
     button.classList.toggle("on", button.dataset.tab === (name === "staff" || name === "people" ? "account" : name)));
+  $("loginCard").hidden = !isAdmin;
+  if (name === "dashboard" && isAdmin) loadLogins().catch(fail);
   if (name === "dashboard" && hasPermission("dashboard")) {
     generateFinancialReport().catch(fail);
     loadPendingRegistrations().catch(fail);
@@ -858,7 +862,9 @@ $("login").onsubmit=event=>{
   event.preventDefault();
   busy(event.target,async()=>{
     await setPersistence(auth,browserSessionPersistence);
-    await signInWithEmailAndPassword(auth,loginEmail($("uid").value),$("pw").value);
+    const userId=$("uid").value.trim().toLowerCase();
+    const signedIn=await signInWithEmailAndPassword(auth,loginEmail(userId),$("pw").value);
+    recordLogin(signedIn.user,userId);
     event.target.reset();
   });
 };
@@ -923,6 +929,51 @@ const DEFAULT_ACCOUNTANT_PERMISSIONS = {
   dashboard:true, news:true, investors:true, createInvestors:true, transactions:true,
   reports:true, deposit:true, withdraw:true
 };
+
+async function deviceName() {
+  const ua = navigator.userAgent;
+  const browser = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Edg/.test(ua) ? "Edge" : /OPR|Opera/.test(ua) ? "Opera" :
+    /Firefox/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Browser";
+  let phone = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows computer" : /Mac/.test(ua) ? "Mac" : "Device";
+  try {
+    const info = await navigator.userAgentData.getHighEntropyValues(["model","platformVersion"]);
+    if (info.model) phone = info.model + " (Android " + parseInt(info.platformVersion) + ")";
+  } catch (error) {}
+  return (phone + " · " + browser).slice(0,100);
+}
+async function approximateLocation() {
+  try {
+    const stopper = new AbortController();
+    setTimeout(() => stopper.abort(), 5000);
+    const place = await (await fetch("https://ipapi.co/json/", {signal:stopper.signal})).json();
+    return [place.city, place.region, place.country_name].filter(Boolean).join(", ").slice(0,100) || "Unknown";
+  } catch (error) { return "Unknown"; }
+}
+async function recordLogin(user, userId) {
+  try {
+    const [device, location] = await Promise.all([deviceName(), approximateLocation()]);
+    if (auth.currentUser?.uid !== user.uid) return;
+    await addDoc(collection(db,"logins"), {uid:user.uid, userId, device, location, createdAt:serverTimestamp()});
+  } catch (error) { console.error(error); }
+}
+async function loadLogins() {
+  if (!isAdmin) return;
+  const host = $("loginList");
+  host.textContent = "Loading…";
+  const snapshot = await getDocs(query(collection(db,"logins"), orderBy("createdAt","desc"), limit(30)));
+  host.textContent = "";
+  if (snapshot.empty) { host.textContent = "No sign-ins recorded yet."; return; }
+  snapshot.forEach(item => {
+    const entry = item.data();
+    const box = document.createElement("div");
+    box.className = "person";
+    box.style.whiteSpace = "pre-line";
+    const name = customers[entry.userId]?.name;
+    const when = entry.createdAt?.toDate ? entry.createdAt.toDate().toLocaleString("en-GB") : "";
+    box.textContent = `${name ? name + " · " : ""}${entry.userId}\n${when}\n📱 ${entry.device}\n📍 ${entry.location}`;
+    host.append(box);
+  });
+}
 
 async function loadStaffAccounts() {
   if (!isAdmin) return;
