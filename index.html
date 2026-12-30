@@ -88,12 +88,16 @@ footer{color:#587665}
 .account-footnote{font-size:11px;color:#7b8b80;text-align:center;padding:14px 6px}
 @media(max-width:520px){.account-banner{min-height:190px;padding:17px}.account-banner h2{font-size:20px}.account-summary{padding:12px}}
 
+#sms{position:fixed;left:10px;right:10px;bottom:84px;max-width:520px;margin:0 auto;z-index:6;border:2px solid #f6c445}
+.smsbtn{display:block;text-align:center;background:#087a43;color:#fff;border-radius:10px;padding:12px;font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
 <header><div class="logo">O</div><div><h1>Onuado Business Centre</h1><small>Sefwi Bokabo · Digital Passbook</small></div></header>
 <div id="msg" role="status" hidden></div>
 <main>
+<div class="card" id="sms" hidden><h2>📩 Tell the investor</h2><p id="smsText"></p>
+<a id="smsLink" class="smsbtn">Send SMS</a><button type="button" class="secondary" id="smsClose">Close</button></div>
 <form class="card" id="login">
 <h2>🔒 Sign in to your passbook</h2>
 <label for="uid">User ID</label><input id="uid" autocomplete="username" autocapitalize="none" required>
@@ -217,6 +221,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const secondApp = initializeApp(firebaseConfig, "creator");
 const second = getAuth(secondApp);
+const secondDb = getFirestore(secondApp);
 const $ = id => document.getElementById(id);
 const loginEmail = id => id.trim().toLowerCase() + "@onuado.example";
 const money = p => (p < 0 ? "-" : "") + "GH¢ " +
@@ -327,6 +332,7 @@ function watch(id) {
   $("holder").textContent = (customer?.name || "Investor") + " (" + id + ")";
   stop = onSnapshot(
     query(collection(db,"customers",id,"transactions"),orderBy("createdAt")),
+    {includeMetadataChanges:true},
     snapshot => {
       let sum = 0;
       $("rows").textContent = "";
@@ -380,6 +386,8 @@ async function loadCustomers(selectedId) {
     $("who").add(new Option((item.data().name || "Investor") + " (" + item.id + ")",item.id));
   });
   if (selectedId) $("who").value = selectedId;
+  if (isAdmin) for (const [id,c] of Object.entries(customers))
+    if (c.authUid) await setDoc(doc(db,"members",c.authUid),{id});
   $("count").textContent = Object.keys(customers).length;
   renderPeople();
   watch($("who").value);
@@ -401,7 +409,7 @@ function renderPeople() {
     remove.className = "danger";
     remove.textContent = "Delete investor and passbook";
     remove.onclick = () => deleteInvestor(id);
-    box.append(remove);
+    if (isAdmin) box.append(remove);
     host.append(box);
   }
   if (!Object.keys(customers).length) host.textContent = "No investors found.";
@@ -449,7 +457,7 @@ async function generateFinancialReport() {
     button.textContent = "Delete";
     button.style.cssText = "width:auto;margin:0;padding:7px;font-size:11px";
     button.onclick = () => deleteInvestor(id);
-    actions.append(button);
+    if (isAdmin) actions.append(button);
   }
   renderReportRows(filteredTransactions());
 }
@@ -506,7 +514,7 @@ $("generateReport").onclick = () => {
 };
 $("exportCSV").onclick = () => {
   const data = filteredTransactions();
-  const esc = value => '"' + String(value ?? "").replace(/"/g,'""') + '"';
+  const esc = value => '"' + String(value ?? "").replace(/^([=+\-@\t\r])/,"'$1").replace(/"/g,'""') + '"';
   const lines = [["Date","Investor","User ID","Type","Amount GH¢","Note"],
     ...data.map(t => [t.date.toLocaleDateString("en-GB"),t.name,t.id,t.type,
       (t.amount/100).toFixed(2),t.note])];
@@ -524,6 +532,26 @@ $("printReport").onclick = () => {
   renderReportRows(filteredTransactions());
   window.print();
 };
+
+const ghs = p => money(p).replace("GH¢","GHS");
+async function offerSms(id, what) {
+  try {
+    const person = customers[id] || {};
+    const phone = String(person.phone || "").replace(/[^0-9+]/g,"");
+    if (!phone) return say("Saved. This investor has no phone number for an SMS.");
+    let total = 0;
+    (await getDocs(collection(db,"customers",id,"transactions"))).forEach(item => {
+      const t = item.data();
+      total += t.type === "Deposit" ? Number(t.amountPesewas) : -Number(t.amountPesewas);
+    });
+    const text = `Onuado Business Centre: Dear ${person.name}, ${what}. Your balance is ${ghs(total)}.`;
+    $("smsText").textContent = text + " (To " + phone + ")";
+    $("smsLink").href = "sms:" + phone + "?body=" + encodeURIComponent(text);
+    $("sms").hidden = false;
+  } catch (error) { fail(error); }
+}
+$("smsClose").onclick = () => $("sms").hidden = true;
+$("smsLink").onclick = () => setTimeout(() => $("sms").hidden = true, 500);
 
 async function editTransaction(customerId, transactionId, oldData) {
   if (!isAdmin) return;
@@ -543,6 +571,7 @@ async function editTransaction(customerId, transactionId, oldData) {
       editedAt:serverTimestamp(),editedBy:auth.currentUser.uid
     });
     say("Transaction updated. Balance will recalculate automatically.");
+    offerSms(customerId, `a transaction on your account was corrected to a ${type.toLowerCase()} of ${ghs(pesewas)}`);
     await generateFinancialReport();
   } catch (error) { fail(error); }
 }
@@ -553,6 +582,7 @@ async function deleteTransaction(customerId, transactionId) {
   try {
     await deleteDoc(doc(db,"customers",customerId,"transactions",transactionId));
     say("Transaction deleted.");
+    offerSms(customerId, "a transaction was removed from your account");
     await generateFinancialReport();
   } catch (error) { fail(error); }
 }
@@ -588,7 +618,7 @@ async function deleteInvestor(id) {
 
     await loadCustomers();
     await generateFinancialReport();
-    say("Investor passbook and Firestore records deleted. Their Authentication login still exists; remove it using a secure Admin SDK Cloud Function.");
+    say("Investor passbook and Firestore records deleted. Their Authentication login still exists; delete it in Firebase under Authentication, Users.");
   } catch (error) { fail(error); }
 }
 
@@ -667,17 +697,21 @@ $("register").onsubmit = event => {
     const password=$("regPw").value;
     if (!/^[a-z0-9]{3,20}$/.test(id)) return say("User ID must contain 3–20 letters or numbers.");
     if (password !== $("regPw2").value) return say("Passwords do not match.");
-    const reserved=await getDoc(doc(db,"registrationUserIds",id));
-    const customer=await getDoc(doc(db,"customers",id));
-    if (reserved.exists() || customer.exists()) return say("That User ID is already in use.");
-    const credential=await createUserWithEmailAndPassword(auth,loginEmail(id),password);
-    await setDoc(doc(db,"registrationUserIds",id),{uid:credential.user.uid});
-    await setDoc(doc(db,"registrationRequests",credential.user.uid),{
-      name,userId:id,phone,email:contactEmail,dateOfBirth,location,
-      authUid:credential.user.uid,status:"pending",createdAt:serverTimestamp()
-    });
+    await setPersistence(second,inMemoryPersistence);
+    let credential;
+    try { credential=await createUserWithEmailAndPassword(second,loginEmail(id),password); }
+    catch(error) {
+      if(error.code==="auth/email-already-in-use") return say("That User ID is already in use.");
+      throw error;
+    }
+    try {
+      await setDoc(doc(secondDb,"registrationRequests",credential.user.uid),{
+        name,userId:id,phone,email:contactEmail,dateOfBirth,location,
+        authUid:credential.user.uid,status:"pending",createdAt:serverTimestamp()
+      });
+    } catch(error) { await credential.user.delete().catch(console.error); throw error; }
+    finally { await signOut(second); }
     event.target.reset();
-    await signOut(auth);
     $("register").hidden=true; $("login").hidden=false; $("registrationCard").hidden=true;
     say("Registration submitted. Your passbook will be available after office approval.");
   });
@@ -733,7 +767,7 @@ onAuthStateChanged(auth,async user=>{
   $("login").hidden=!!user;$("registrationCard").hidden=!!user;$("register").hidden=true;
   $("account").hidden=!user;$("admin").hidden=!user;$("book").hidden=true;
   $("rows").textContent="";$("who").textContent="";$("total").textContent="";$("holder").textContent="";
-  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];
+  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];$("sms").hidden=true;
   for(const tab of ["dashboard","news","people","tx","staff","account"]) $("t-"+tab).hidden=true;
   $("bookTab").hidden=true;
   if(!user) return;
@@ -757,7 +791,7 @@ onAuthStateChanged(auth,async user=>{
       const investorProfile=mine.docs[0].data();
       const investorName=investorProfile.name || "Investor";
       $("accountDisplayName").textContent=investorName;
-      $("accountInitials").textContent=investorName.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
+      $("accountInitials").textContent=investorName.trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
       $("accountRoleLabel").textContent="Investor";
       $("accountEmailLabel").textContent=user.email || investorProfile.email || "";
       $("accountUserIdLabel").textContent="User ID: "+mine.docs[0].id;
@@ -774,11 +808,12 @@ onAuthStateChanged(auth,async user=>{
     }
 
     $("admin").hidden=false;
-    await loadCustomers();
+    if (isAdmin || ["dashboard","reports","investors","transactions","createInvestors"].some(hasPermission))
+      await loadCustomers();
     const currentProfile=isAdmin ? ((await getDoc(doc(db,"admins",user.uid))).data() || {}) : (staffData || {});
     const profileName=currentProfile.name || (isAdmin ? "Administrator" : "Accountant");
     $("accountDisplayName").textContent=profileName;
-    $("accountInitials").textContent=profileName.trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
+    $("accountInitials").textContent=profileName.trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase() || "O";
     $("accountRoleLabel").textContent=isAdmin ? "Administrator" : "Accountant";
     $("accountEmailLabel").textContent=user.email || currentProfile.email || "";
     $("accountUserIdLabel").textContent="User ID: "+(currentProfile.userId || "—");
@@ -874,6 +909,7 @@ $("tx").onsubmit=event=>{
       recordedByName: isAdmin ? "Administrator" : (staffData?.name || "Accountant")
     });
     event.target.reset();say("Transaction saved.");
+    offerSms(id, `a ${type.toLowerCase()} of ${ghs(amount)} has been recorded on your account`);
     await generateFinancialReport();
   });
 };
@@ -969,7 +1005,7 @@ $("change").onsubmit=event=>{
     event.target.reset();say("Password changed.");
   });
 };
-$("accountPassbookLink").onclick=()=>{if(isAdmin||isAccountant)openTab("tx");else openTab("book");};
+$("accountPassbookLink").onclick=()=>{if(isAdmin||hasPermission("transactions"))openTab("tx");else if(isAccountant)say("Your account is not permitted to view transactions.");else openTab("book");};
 $("accountPassbookLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("accountPassbookLink").click();}};
 $("out").onclick=()=>{say("");signOut(auth);};
 $("out").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("out").click();}};
