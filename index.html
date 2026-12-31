@@ -90,6 +90,26 @@ footer{color:#587665}
 
 #sms{position:fixed;left:10px;right:10px;bottom:84px;max-width:520px;margin:0 auto;z-index:6;border:2px solid #f6c445}
 .smsbtn{display:block;text-align:center;background:#087a43;color:#fff;border-radius:10px;padding:12px;font-weight:600;text-decoration:none}
+/* sign-in page animation */
+.welcome{position:relative;overflow:hidden;border-radius:16px;padding:18px 12px 16px;margin:0 0 14px;text-align:center;color:#fff;
+  background:linear-gradient(120deg,#063d2a,#0b7a4b,#c99a2e,#0b7a4b,#063d2a);background-size:300% 300%;animation:flow 9s ease infinite}
+.welcome .icons{display:flex;justify-content:center;gap:22px;font-size:32px}
+.welcome .icons span{display:inline-block;animation:float 2.6s ease-in-out infinite}
+.welcome .icons span:nth-child(2){animation-delay:.4s}.welcome .icons span:nth-child(3){animation-delay:.8s}
+.welcome strong{display:block;margin-top:10px;font-size:17px;animation:rise .8s .3s both}
+.welcome small{display:block;opacity:.9;animation:rise .8s .6s both}
+#login{animation:rise .7s ease both}
+#registrationCard,#register{animation:rise .7s .25s ease both}
+#login>button{position:relative;overflow:hidden}
+#login>button::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-45%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.2s ease-in-out infinite}
+body:has(#login:not([hidden])) header .logo{animation:pulse 2.4s ease-in-out infinite}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes shine{0%{left:-45%}60%,100%{left:120%}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@media (prefers-reduced-motion:reduce){.welcome,.welcome *,#login,#registrationCard,#register,#login>button::after,header .logo{animation:none!important}}
 </style>
 </head>
 <body>
@@ -99,6 +119,7 @@ footer{color:#587665}
 <div class="card" id="sms" hidden><h2>📩 Tell the investor</h2><p id="smsText"></p>
 <a id="smsLink" class="smsbtn">Send SMS</a><button type="button" class="secondary" id="smsClose">Close</button></div>
 <form class="card" id="login">
+<div class="welcome"><div class="icons" aria-hidden="true"><span>💰</span><span>📒</span><span>🤝</span></div><strong>Welcome to Onuado</strong><small>We build trust with the trusted people</small></div>
 <h2>🔒 Sign in to your passbook</h2>
 <label for="uid">User ID</label><input id="uid" autocomplete="username" autocapitalize="none" required>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
