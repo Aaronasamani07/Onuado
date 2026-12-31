@@ -100,8 +100,8 @@ footer{color:#587665}
 .welcome small{display:block;opacity:.9;animation:rise .8s .6s both}
 #login{animation:rise .7s ease both}
 #registrationCard,#register{animation:rise .7s .25s ease both}
-#login>button{position:relative;overflow:hidden}
-#login>button::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-45%;
+#login>button:not([type]){position:relative;overflow:hidden}
+#login>button:not([type])::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-45%;
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.2s ease-in-out infinite}
 body:has(#login:not([hidden])) header .logo{animation:pulse 2.4s ease-in-out infinite}
 @keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
@@ -109,7 +109,7 @@ body:has(#login:not([hidden])) header .logo{animation:pulse 2.4s ease-in-out inf
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes shine{0%{left:-45%}60%,100%{left:120%}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
-@media (prefers-reduced-motion:reduce){.welcome,.welcome *,#login,#registrationCard,#register,#login>button::after,header .logo{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.welcome,.welcome *,#login,#registrationCard,#register,#login>button:not([type])::after,header .logo{animation:none!important}}
 </style>
 </head>
 <body>
@@ -125,6 +125,7 @@ body:has(#login:not([hidden])) header .logo{animation:pulse 2.4s ease-in-out inf
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
 <label><input type="checkbox" id="showPw">Show password</label>
 <button>Sign in</button>
+<button type="button" class="secondary" id="forgot">Forgot password?</button>
 <p class="muted" style="font-size:12px;margin:10px 0 0">For security, Onuado records the time, device and approximate (internet-based) location of each sign-in.</p>
 </form>
 <div class="card" id="registrationCard"><h2>📝 New investor?</h2><p>Create an investor login. Your passbook becomes available after office approval.</p><button type="button" id="showRegister">Register as an investor</button></div>
@@ -170,9 +171,9 @@ body:has(#login:not([hidden])) header .logo{animation:pulse 2.4s ease-in-out inf
 <label for="newDob">Date of birth</label><input id="newDob" type="date" required>
 <label for="newLocation">Location / town</label><input id="newLocation" required>
 <label for="newPw">Temporary password (8 or more characters)</label><input id="newPw" type="password" minlength="8" required><button>Create investor</button></form>
-<div class="card"><h2>Investor directory</h2><div id="peopleList"></div></div>
+<div class="card"><h2>Investor directory</h2><input type="search" id="findPerson" placeholder="🔎 Search name, User ID or phone" aria-label="Search investors"><div id="peopleList"></div></div>
 </section>
-<section id="t-tx" hidden><div class="card"><h2>Choose investor</h2><select id="who" aria-label="Investor"></select></div>
+<section id="t-tx" hidden><div class="card"><h2>Choose investor</h2><input type="search" id="findWho" placeholder="🔎 Search name, User ID or phone" aria-label="Search investor"><select id="who" aria-label="Investor"></select></div>
 <form class="card" id="tx"><h2>💳 Record a transaction</h2><label for="type">Type</label><select id="type"><option>Deposit</option><option>Withdrawal</option></select><label for="amount">Amount (GH¢)</label><input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="note">Note or receipt number</label><input id="note" maxlength="100"><button>Save transaction</button></form></section>
 <section id="t-staff" hidden>
 <div class="card"><h2>🔐 Accountant access control</h2>
@@ -190,6 +191,7 @@ body:has(#login:not([hidden])) header .logo{animation:pulse 2.4s ease-in-out inf
 </div>
 
 <div id="bookTab" hidden><div id="book" hidden><div class="card hero"><h2>📖 <span id="holder"></span></h2><div>Current balance</div><div class="total" id="total"></div><button type="button" id="downloadPassbook" class="no-print">Print / Save Passbook as PDF</button></div>
+<div class="card"><h2>🗓️ Monthly statement</h2><label for="month">Month</label><input type="month" id="month"><button type="button" id="monthStatement">Print / Save statement</button></div>
 <div class="card"><h2>Transaction history</h2><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div></div></div>
 <div id="account" hidden><section id="t-account" hidden class="account-shell">
 <div class="account-banner"><div class="account-badge">🇬🇭 <span>GHANA · ONUADO</span></div><div><h2>Building trust. Growing together.</h2><p>Your Onuado Business Centre account and investment passbook.</p></div></div>
@@ -255,6 +257,8 @@ const money = p => (p < 0 ? "-" : "") + "GH¢ " +
 
 let customers = {};
 let balance = null;
+let shownId = null;
+let shownTx = [];
 let stop = null;
 let stopNews = null;
 let isAdmin = false;
@@ -364,6 +368,8 @@ function watchNews() {
 function watch(id) {
   if (stop) { stop(); stop = null; }
   balance = null;
+  shownId = id || null;
+  shownTx = [];
   $("rows").textContent = "";
   $("total").textContent = "";
   $("book").hidden = !id;
@@ -375,6 +381,7 @@ function watch(id) {
     {includeMetadataChanges:true},
     snapshot => {
       let sum = 0;
+      shownTx = [];
       $("rows").textContent = "";
       snapshot.forEach(item => {
         const transaction = item.data({serverTimestamps:"estimate"});
@@ -382,6 +389,7 @@ function watch(id) {
         const signed = transaction.type === "Deposit" ? amount : -amount;
         sum += signed;
         const date = transaction.createdAt?.toDate ? transaction.createdAt.toDate() : new Date();
+        shownTx.push({date, signed, type:transaction.type, note:transaction.note || ""});
         const row = $("rows").insertRow();
         [date.toLocaleDateString("en-GB"),
          transaction.type + (transaction.note ? ": " + transaction.note : ""),
@@ -420,12 +428,9 @@ function watch(id) {
 async function loadCustomers(selectedId) {
   const snapshot = await getDocs(collection(db,"customers"));
   customers = {};
-  $("who").textContent = "";
-  snapshot.forEach(item => {
-    customers[item.id] = item.data();
-    $("who").add(new Option((item.data().name || "Investor") + " (" + item.id + ")",item.id));
-  });
-  if (selectedId) $("who").value = selectedId;
+  snapshot.forEach(item => { customers[item.id] = item.data(); });
+  if (selectedId) $("findWho").value = "";
+  fillWho(selectedId || $("who").value);
   if (isAdmin) for (const [id,c] of Object.entries(customers))
     if (c.authUid) await setDoc(doc(db,"members",c.authUid),{id});
   $("count").textContent = Object.keys(customers).length;
@@ -433,11 +438,30 @@ async function loadCustomers(selectedId) {
   watch($("who").value);
 }
 
+function matches(id, person, text) {
+  const q = text.trim().toLowerCase();
+  return !q || [id, person.name, person.phone].join(" ").toLowerCase().includes(q);
+}
+function fillWho(keep) {
+  $("who").textContent = "";
+  for (const [id, person] of Object.entries(customers))
+    if (matches(id, person, $("findWho").value))
+      $("who").add(new Option((person.name || "Investor") + " (" + id + ")", id));
+  if (keep && [...$("who").options].some(o => o.value === keep)) $("who").value = keep;
+}
+$("findWho").oninput = () => {
+  const before = $("who").value;
+  fillWho(before);
+  if ($("who").value !== before) watch($("who").value);
+};
+$("findPerson").oninput = () => renderPeople();
+
 function renderPeople() {
   if (!hasPermission("investors")) return;
   const host = $("peopleList");
   host.textContent = "";
   for (const [id, person] of Object.entries(customers)) {
+    if (!matches(id, person, $("findPerson").value)) continue;
     const box = document.createElement("div");
     box.className = "person";
     const details = document.createElement("div");
@@ -445,14 +469,91 @@ function renderPeople() {
       `${person.name || "Investor"} · ${id}\nPhone: ${person.phone || "—"}\nEmail: ${person.email || "—"}\nDOB: ${person.dateOfBirth || "—"}\nLocation: ${person.location || "—"}`;
     details.style.whiteSpace = "pre-line";
     box.append(details);
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = "Delete investor and passbook";
-    remove.onclick = () => deleteInvestor(id);
-    if (isAdmin) box.append(remove);
+    if (isAdmin) {
+      const button = (label, style, action) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = style; b.textContent = label; b.onclick = action;
+        box.append(b);
+      };
+      button("✏️ Edit details", "gold", () => editInvestor(box, id));
+      button("🔑 Set new password", "secondary", () => newPassword(box, id));
+      button("Delete investor and passbook", "danger", () => deleteInvestor(id));
+    }
     host.append(box);
   }
-  if (!Object.keys(customers).length) host.textContent = "No investors found.";
+  if (!host.children.length) host.textContent = "No investors found.";
+}
+
+function smallForm(box, fields, saveLabel, note, save) {
+  box.textContent = "";
+  const form = document.createElement("form");
+  const info = document.createElement("p");
+  info.className = "muted"; info.textContent = note;
+  form.append(info);
+  const inputs = {};
+  for (const [key, label, type, value, needed] of fields) {
+    const wrap = document.createElement("label");
+    wrap.style.display = "block";
+    wrap.textContent = label;
+    const input = document.createElement("input");
+    input.type = type; input.value = value; input.required = needed;
+    if (type === "password") input.minLength = 8;
+    wrap.append(input); form.append(wrap); inputs[key] = input;
+  }
+  const ok = document.createElement("button");
+  ok.textContent = saveLabel;
+  const cancel = document.createElement("button");
+  cancel.type = "button"; cancel.className = "secondary"; cancel.textContent = "Cancel";
+  cancel.onclick = renderPeople;
+  form.append(ok, cancel);
+  form.onsubmit = event => {
+    event.preventDefault();
+    busy(form, () => save(Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]))));
+  };
+  box.append(form);
+}
+
+function editInvestor(box, id) {
+  const p = customers[id];
+  smallForm(box, [
+    ["name","Full name","text",p.name || "",true],
+    ["phone","Phone number","tel",p.phone || "",false],
+    ["email","Email address","email",p.email || "",false],
+    ["dateOfBirth","Date of birth","date",p.dateOfBirth || "",false],
+    ["location","Location / town","text",p.location || "",false]
+  ], "Save changes", "Editing " + id + ". The User ID cannot be changed.", async values => {
+    if (!values.name) return say("Enter the investor's name.");
+    await updateDoc(doc(db,"customers",id), values);
+    await loadCustomers();
+    say("Investor details updated.");
+  });
+}
+
+function newPassword(box, id) {
+  smallForm(box, [["password","New temporary password (8 or more)","password","",true]],
+    "Save new password",
+    "First delete " + id + "@onuado.example in Firebase under Authentication, Users. Then save the new password here. The passbook is kept.",
+    async () => {
+      const password = box.querySelector("input").value;
+      const p = customers[id];
+      await setPersistence(second, inMemoryPersistence);
+      let made;
+      try { made = await createUserWithEmailAndPassword(second, loginEmail(id), password); }
+      catch (error) {
+        if (error.code === "auth/email-already-in-use")
+          return say("The old login still exists. Delete " + id + "@onuado.example in Firebase under Authentication, Users, then try again.");
+        throw error;
+      }
+      await signOut(second);
+      await updateDoc(doc(db,"customers",id), {authUid:made.user.uid});
+      await setDoc(doc(db,"members",made.user.uid), {id});
+      if (p.authUid) {
+        await deleteDoc(doc(db,"members",p.authUid));
+        await deleteDoc(doc(db,"registrationRequests",p.authUid));
+      }
+      await loadCustomers();
+      say("New password saved. Share it with the investor privately.");
+    });
 }
 
 async function generateFinancialReport() {
@@ -701,9 +802,8 @@ function printReceipt(t) {
   openPrintDocument("Onuado Transaction Receipt",body);
 }
 $("downloadPassbook").onclick = () => {
-  const id = Object.keys(customers).find(key =>
-    customers[key].name + " (" + key + ")" === $("holder").textContent);
-  if (!id) return say("Passbook details are not ready yet.");
+  const id = shownId;
+  if (!id || !customers[id]) return say("Passbook details are not ready yet.");
   const transactions = [...$("rows").querySelectorAll("tr")].map(row =>
     [...row.cells].slice(0,3).map(cell=>cell.textContent));
   const body = `<header><h1>Onuado Business Centre</h1><div class="muted">Sefwi Bokabo · Investor Digital Passbook</div></header>
@@ -715,6 +815,34 @@ $("downloadPassbook").onclick = () => {
   ${transactions.map(row=>`<tr><td>${safeText(row[0])}</td><td>${safeText(row[1])}</td><td class="right">${safeText(row[2])}</td></tr>`).join("")}
   </tbody></table>`;
   openPrintDocument("Onuado Investor Passbook",body);
+};
+
+$("monthStatement").onclick = () => {
+  const id = shownId, value = $("month").value;
+  if (!id || !customers[id]) return say("Passbook details are not ready yet.");
+  if (!/^\d{4}-\d{2}$/.test(value)) return say("Choose a month first.");
+  const [year, month] = value.split("-").map(Number);
+  const start = new Date(year, month - 1, 1), end = new Date(year, month, 1);
+  const total = list => list.reduce((sum, t) => sum + t.signed, 0);
+  const opening = total(shownTx.filter(t => t.date < start));
+  const inMonth = shownTx.filter(t => t.date >= start && t.date < end);
+  const paidIn = total(inMonth.filter(t => t.signed > 0));
+  const paidOut = -total(inMonth.filter(t => t.signed < 0));
+  const title = start.toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  const rows = inMonth.map(t => `<tr><td>${safeText(t.date.toLocaleDateString("en-GB"))}</td><td>${safeText(t.type + (t.note ? ": " + t.note : ""))}</td><td class="right">${safeText(money(t.signed))}</td></tr>`).join("");
+  openPrintDocument("Onuado Statement " + title, `<header><h1>Onuado Business Centre</h1><div class="muted">Sefwi Bokabo · Monthly statement</div></header>
+  <h2>${safeText(title)}</h2><div class="panel"><div class="muted">Account holder</div>
+  <strong>${safeText(customers[id].name)} (${safeText(id)})</strong>
+  <div class="muted">Opening balance</div><strong>${safeText(money(opening))}</strong>
+  <div class="muted">Deposits</div><strong>${safeText(money(paidIn))}</strong>
+  <div class="muted">Withdrawals</div><strong>${safeText(money(paidOut))}</strong>
+  <div class="muted">Closing balance</div><div class="amount">${safeText(money(opening + paidIn - paidOut))}</div></div>
+  <table><thead><tr><th>Date</th><th>Details</th><th class="right">Amount</th></tr></thead><tbody>${rows || '<tr><td colspan="3">No transactions this month.</td></tr>'}</tbody></table>`);
+};
+$("forgot").onclick = () => {
+  const id = $("uid").value.trim();
+  const text = "Hello Onuado Business Centre, I forgot my password." + (id ? " My User ID is " + id + "." : "");
+  window.open("https://wa.me/" + SUPPORT_WHATSAPP + "?text=" + encodeURIComponent(text), "_blank", "noopener");
 };
 
 $("showRegister").onclick = () => {
@@ -808,7 +936,7 @@ onAuthStateChanged(auth,async user=>{
   $("login").hidden=!!user;$("registrationCard").hidden=!!user;$("register").hidden=true;
   $("account").hidden=!user;$("admin").hidden=!user;$("book").hidden=true;
   $("rows").textContent="";$("who").textContent="";$("total").textContent="";$("holder").textContent="";
-  customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];$("sms").hidden=true;$("staffMenu").hidden=true;
+  $("findWho").value="";$("findPerson").value="";$("month").value=new Date().toISOString().slice(0,7);$("peopleList").textContent="";customers={};isAdmin=false;isAccountant=false;staffData=null;reportTransactions=[];$("sms").hidden=true;$("staffMenu").hidden=true;
   for(const tab of ["dashboard","news","people","tx","staff","account"]) $("t-"+tab).hidden=true;
   $("bookTab").hidden=true;
   if(!user) return;
