@@ -134,7 +134,7 @@ footer{color:#587665}
 <div class="card" id="reportCard"><h2>Financial reports</h2><label for="reportStart">Start date</label><input type="date" id="reportStart"><label for="reportEnd">End date</label><input type="date" id="reportEnd">
 <div class="actions"><button type="button" id="generateReport">Apply dates</button><button type="button" id="exportCSV">Export CSV</button></div><button type="button" id="printReport">Print / Save PDF</button><p class="muted">Choose Print, then select Save as PDF.</p></div>
 <div class="card"><h2>Investor balances and management</h2><div style="overflow-x:auto"><table><thead><tr><th>Investor</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="investorBalances"></tbody></table></div></div>
-<div class="card"><h2>Report transactions</h2><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Investor</th><th>Type</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+<details class="card" id="txReportCard"><summary style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;font-weight:800;font-size:17px;min-height:32px"><span>🧾 Report transactions</span><span id="txReportArrow">▼</span></summary><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Investor</th><th>Type</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="reportRows"></tbody></table></div></details>
 </section>
 <section id="t-news" hidden>
 <form class="card" id="post" hidden><h2>📢 Post an update</h2><label for="title">Title</label><input id="title" maxlength="80" required><label for="newsText">Message</label><textarea id="newsText" rows="4" maxlength="1000" required></textarea><button>Publish to all investors</button></form><div id="feed"></div>
@@ -283,7 +283,7 @@ function openTab(name) {
   if (!isAdmin) $("loginList").textContent = "";
   $("pendingCard").hidden = !isAdmin;
   $("reportCard").hidden = !hasPermission("reports");
-  if (name === "dashboard") $("loginCard").open = false;
+  if (name === "dashboard") { $("loginCard").open = false; $("txReportCard").open = false; }
   if (name === "dashboard" && (hasPermission("dashboard") || hasPermission("reports"))) {
     generateFinancialReport().catch(fail);
     loadPendingRegistrations().catch(fail);
@@ -528,6 +528,7 @@ $("generateReport").onclick = () => {
       $("reportStart").value > $("reportEnd").value)
     return say("Start date cannot be after end date.");
   renderReportRows(filteredTransactions());
+  $("txReportCard").open = true;
   say("Report updated.");
 };
 $("exportCSV").onclick = () => {
@@ -548,6 +549,7 @@ $("printReport").onclick = () => {
       $("reportStart").value > $("reportEnd").value)
     return say("Start date cannot be after end date.");
   renderReportRows(filteredTransactions());
+  $("txReportCard").open = true;
   window.print();
 };
 
@@ -1082,6 +1084,7 @@ $("loginCard").ontoggle=()=>{
   $("loginArrow").textContent=$("loginCard").open?"▲":"▼";
   if($("loginCard").open) loadLogins().catch(fail);
 };
+$("txReportCard").ontoggle=()=>$("txReportArrow").textContent=$("txReportCard").open?"▲":"▼";
 $("out").onclick=()=>{say("");signOut(auth);};
 $("out").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("out").click();}};
 
