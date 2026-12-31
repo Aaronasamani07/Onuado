@@ -122,7 +122,7 @@ footer{color:#587665}
 
 <div id="admin" hidden>
 <section id="t-dashboard" hidden>
-<div class="card" id="loginCard" hidden><h2>🛡️ Recent sign-ins</h2><p class="muted">Last 30. Location is estimated from the internet connection and can be wrong.</p><div id="loginList"></div></div>
+<details class="card" id="loginCard" hidden><summary style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;font-weight:800;font-size:17px;min-height:32px"><span>🛡️ Recent sign-ins</span><span id="loginArrow">▼</span></summary><p class="muted">Last 30. Location is estimated from the internet connection and can be wrong.</p><div id="loginList"></div></details>
 <div class="card" id="pendingCard"><h2>⏳ Pending investor registrations</h2><p class="muted">Review applications and approve new passbooks.</p><div id="pendingRegistrations">No pending registrations loaded.</div></div>
 <div class="card hero"><h2>📊 Financial dashboard</h2><div>Total funds held (recorded net)</div><div class="total" id="dashBalance">GH¢ 0.00</div></div>
 <div class="card"><h2>Business statistics</h2><div class="stat-grid">
@@ -280,9 +280,10 @@ function openTab(name) {
   document.querySelectorAll("nav button").forEach(button =>
     button.classList.toggle("on", button.dataset.tab === (name === "staff" || name === "people" ? "account" : name)));
   $("loginCard").hidden = !isAdmin;
+  if (!isAdmin) $("loginList").textContent = "";
   $("pendingCard").hidden = !isAdmin;
   $("reportCard").hidden = !hasPermission("reports");
-  if (name === "dashboard" && isAdmin) loadLogins().catch(fail);
+  if (name === "dashboard") $("loginCard").open = false;
   if (name === "dashboard" && (hasPermission("dashboard") || hasPermission("reports"))) {
     generateFinancialReport().catch(fail);
     loadPendingRegistrations().catch(fail);
@@ -1077,6 +1078,10 @@ $("accountPassbookLink").onclick=()=>{if(isAdmin||hasPermission("transactions"))
 $("accountPassbookLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("accountPassbookLink").click();}};
 $("updatesLink").onclick=()=>{if(isAccountant&&!hasPermission("news"))return say("Your account is not permitted to view news.");say("");openTab("news");};
 $("updatesLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("updatesLink").click();}};
+$("loginCard").ontoggle=()=>{
+  $("loginArrow").textContent=$("loginCard").open?"▲":"▼";
+  if($("loginCard").open) loadLogins().catch(fail);
+};
 $("out").onclick=()=>{say("");signOut(auth);};
 $("out").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("out").click();}};
 
