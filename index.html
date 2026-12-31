@@ -123,7 +123,7 @@ footer{color:#587665}
 <div id="admin" hidden>
 <section id="t-dashboard" hidden>
 <div class="card" id="loginCard" hidden><h2>🛡️ Recent sign-ins</h2><p class="muted">Last 30. Location is estimated from the internet connection and can be wrong.</p><div id="loginList"></div></div>
-<div class="card"><h2>⏳ Pending investor registrations</h2><p class="muted">Review applications and approve new passbooks.</p><div id="pendingRegistrations">No pending registrations loaded.</div></div>
+<div class="card" id="pendingCard"><h2>⏳ Pending investor registrations</h2><p class="muted">Review applications and approve new passbooks.</p><div id="pendingRegistrations">No pending registrations loaded.</div></div>
 <div class="card hero"><h2>📊 Financial dashboard</h2><div>Total funds held (recorded net)</div><div class="total" id="dashBalance">GH¢ 0.00</div></div>
 <div class="card"><h2>Business statistics</h2><div class="stat-grid">
 <div class="stat"><small>Registered investors</small><strong id="dashInvestors">0</strong></div>
@@ -131,7 +131,7 @@ footer{color:#587665}
 <div class="stat"><small>Total withdrawals</small><strong id="dashWithdrawals">GH¢ 0.00</strong></div>
 <div class="stat"><small>Net cash movement</small><strong id="dashNet">GH¢ 0.00</strong></div>
 </div></div>
-<div class="card"><h2>Financial reports</h2><label for="reportStart">Start date</label><input type="date" id="reportStart"><label for="reportEnd">End date</label><input type="date" id="reportEnd">
+<div class="card" id="reportCard"><h2>Financial reports</h2><label for="reportStart">Start date</label><input type="date" id="reportStart"><label for="reportEnd">End date</label><input type="date" id="reportEnd">
 <div class="actions"><button type="button" id="generateReport">Apply dates</button><button type="button" id="exportCSV">Export CSV</button></div><button type="button" id="printReport">Print / Save PDF</button><p class="muted">Choose Print, then select Save as PDF.</p></div>
 <div class="card"><h2>Investor balances and management</h2><div style="overflow-x:auto"><table><thead><tr><th>Investor</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="investorBalances"></tbody></table></div></div>
 <div class="card"><h2>Report transactions</h2><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Investor</th><th>Type</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
@@ -175,9 +175,9 @@ footer{color:#587665}
 <div class="account-summary"><div class="account-avatar" id="accountInitials">O</div><div><strong id="accountDisplayName">Onuado Member</strong><small id="accountRoleLabel">Account profile</small><small id="accountEmailLabel"></small></div></div>
 <div class="account-section-title">My account</div>
 <div class="account-menu">
-<div class="account-menu-item"><div class="menu-icon">👤</div><div class="menu-copy"><strong>Profile information</strong><small id="accountUserIdLabel">Your registered account details</small></div><span class="chevron">›</span></div>
+<div class="account-menu-item"><div class="menu-icon">👤</div><div class="menu-copy"><strong>Profile information</strong><small id="accountUserIdLabel">Your registered account details</small></div></div>
 <div class="account-menu-item" role="button" tabindex="0" id="accountPassbookLink"><div class="menu-icon">📒</div><div class="menu-copy"><strong>Passbook & transactions</strong><small>Review your account activity and records</small></div><span class="chevron">›</span></div>
-<div class="account-menu-item"><div class="menu-icon">🔔</div><div class="menu-copy"><strong>Account updates</strong><small>Important information from Onuado</small></div><span class="chevron">›</span></div></div>
+<div class="account-menu-item" role="button" tabindex="0" id="updatesLink"><div class="menu-icon">🔔</div><div class="menu-copy"><strong>Account updates</strong><small>Important information from Onuado</small></div><span class="chevron">›</span></div></div>
 <div id="staffMenu" hidden><div class="account-section-title">Administration</div><div class="account-menu">
 <div class="account-menu-item" role="button" tabindex="0" id="investorsLink"><div class="menu-icon">👥</div><div class="menu-copy"><strong>Investors</strong><small>Register and manage investor accounts</small></div><span class="chevron">›</span></div>
 <div class="account-menu-item" role="button" tabindex="0" id="staffLink"><div class="menu-icon">🧾</div><div class="menu-copy"><strong>Accountants</strong><small>Create accounts and control access</small></div><span class="chevron">›</span></div></div></div>
@@ -253,7 +253,16 @@ function say(message) {
 }
 function fail(error) {
   console.error(error);
-  say("Something went wrong: " + (error.code || error.message || "Please try again."));
+  const plain = {
+    "auth/invalid-credential":"Wrong User ID or password.",
+    "auth/invalid-email":"Type only your User ID, without spaces or @.",
+    "auth/email-already-in-use":"That User ID is already in use. Choose another.",
+    "auth/weak-password":"Password is too short.",
+    "auth/too-many-requests":"Too many tries. Wait a few minutes and try again.",
+    "auth/network-request-failed":"No internet connection. Please try again.",
+    "permission-denied":"You do not have permission to do that."
+  };
+  say(plain[error.code] || "Something went wrong: " + (error.code || error.message || "Please try again."));
 }
 async function busy(form, work) {
   const button = form.querySelector("button[type=submit],button:not([type])");
@@ -271,8 +280,10 @@ function openTab(name) {
   document.querySelectorAll("nav button").forEach(button =>
     button.classList.toggle("on", button.dataset.tab === (name === "staff" || name === "people" ? "account" : name)));
   $("loginCard").hidden = !isAdmin;
+  $("pendingCard").hidden = !isAdmin;
+  $("reportCard").hidden = !hasPermission("reports");
   if (name === "dashboard" && isAdmin) loadLogins().catch(fail);
-  if (name === "dashboard" && hasPermission("dashboard")) {
+  if (name === "dashboard" && (hasPermission("dashboard") || hasPermission("reports"))) {
     generateFinancialReport().catch(fail);
     loadPendingRegistrations().catch(fail);
   }
@@ -427,8 +438,6 @@ async function generateFinancialReport() {
   const balances = {};
   const all = [];
   let deposits = 0, withdrawals = 0;
-  $("investorBalances").textContent = "";
-  $("reportRows").textContent = "";
   for (const [id, customer] of Object.entries(customers)) {
     const snapshot = await getDocs(query(
       collection(db,"customers",id,"transactions"),orderBy("createdAt")
@@ -448,6 +457,7 @@ async function generateFinancialReport() {
     balances[id] = investorBalance;
   }
   reportTransactions = all.sort((a,b) => b.date - a.date);
+  $("investorBalances").textContent = "";
   const net = deposits - withdrawals;
   $("dashInvestors").textContent = Object.keys(customers).length;
   $("dashDeposits").textContent = money(deposits);
@@ -1065,6 +1075,8 @@ $("staffLink").onclick=()=>{if(isAdmin){say("");openTab("staff");}};
 $("investorsLink").onclick=()=>{say("");openTab("people");};
 $("accountPassbookLink").onclick=()=>{if(isAdmin||hasPermission("transactions"))openTab("tx");else if(isAccountant)say("Your account is not permitted to view transactions.");else openTab("book");};
 $("accountPassbookLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("accountPassbookLink").click();}};
+$("updatesLink").onclick=()=>{if(isAccountant&&!hasPermission("news"))return say("Your account is not permitted to view news.");say("");openTab("news");};
+$("updatesLink").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("updatesLink").click();}};
 $("out").onclick=()=>{say("");signOut(auth);};
 $("out").onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();$("out").click();}};
 
